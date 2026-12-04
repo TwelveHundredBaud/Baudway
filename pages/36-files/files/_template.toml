@@ -1,0 +1,27 @@
+# A file: copy this file in this folder (files/), e.g. to commando.toml, put
+# the file itself here too, and fill it in. Files starting with _ are left
+# out. name and file are needed; everything else is optional.
+#
+#   name       = "Commando"       shown in the lists
+#   file       = "commando.sid"   the file (in this folder): what's downloaded
+#                                 .prg program  .seq sequential file  .sid music
+#                                 .kla/.koa picture (or a .png: downloaded as a
+#                                 Koala file)  .d64 disk image  anything else: a
+#                                 program file as it is
+#   category   = "Music"          or a list: ["Music", "Games"] (left out: Unsorted)
+#   about      = "..."            a few lines for the file's screen
+#   disk_name  = "COMMANDO"       its name on the C64 disk, up to 16 characters
+#                                 (left out: the file's name, upper case)
+#   type       = "prg"            what it is, if the ending doesn't say: prg, seq,
+#                                 sid, picture, sample, d64
+#   preview    = "commando.wav"   a sound to listen to before downloading (for
+#                                 sampled sounds and music: the server plays the
+#                                 start of it, about 4 seconds); pictures and SID
+#                                 tunes preview from the file itself
+#   alpha      = "Co"             the Alphabetic folder (left out: the first two
+#                                 letters, after a leading The / A / An)
+
+name = "My file"
+file = "myfile.prg"
+category = "Unsorted"
+about = "A line or two about it."

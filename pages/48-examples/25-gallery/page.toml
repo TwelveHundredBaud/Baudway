@@ -1,0 +1,31 @@
+title = "Gallery"
+access = "guest"       # who may open it: guest, user, moderator or owner (and up)
+# Colours shared by all multicolour sprites on this page
+sprite_mc1 = "white"
+sprite_mc2 = "dark_grey"
+
+# background.png in this folder is used automatically.
+# Move the text box and menu right so the picture shows on the left.
+[box]
+x = 14
+y = 1
+w = 25
+h = 15
+
+[menu]
+x = 14
+y = 17
+w = 25
+h = 7
+
+[[sprite]]
+image = "ufo.png"        # 24x21 hi-res, see-through where the PNG is transparent
+x = 70                   # pixels from the left of the screen
+y = 84                   # pixels from the top
+expand_x = true
+
+[[sprite]]
+image = "rocket.png"     # 12x21 multicolour (wide pixels)
+multicolor = true
+x = 20
+y = 120

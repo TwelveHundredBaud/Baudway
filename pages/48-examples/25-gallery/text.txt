@@ -1,0 +1,5 @@
+This page has a background picture and two sprites.
+
+The picture is background.png in this page's folder, a 320x200 PNG. The server turns it into character tiles, so the text stays sharp.
+
+The UFO and the rocket are PNG sprites listed in page.toml.

@@ -1,0 +1,4 @@
+access = "guest"       # who may open it: guest, user, moderator or owner (and up)
+
+[box]
+dividers = [1]          # a line under the title (row 0), joined to the frame

@@ -1,0 +1,11 @@
+Sample player
+
+This page sends a small program (a module) to your C64. It plays sampled sounds through the SID.
+
+  1  boom
+  2  snare
+  3  zap
+  4  chime
+  0  stop
+
+The bar under this box shows the sound level. The module is removed again when you go to another page.

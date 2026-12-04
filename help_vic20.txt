@@ -1,0 +1,38 @@
+# The help VIC-20 visitors see (F1): up to 20 characters a line, 23 lines a
+# screen; a line of just --- starts the next screen. A page folder can have
+# its own help_vic20.txt too (else its help.txt is used, wrapped narrower).
+SIMPLENET KEYS
+
+CRSR UP/DOWN
+  choose a page
+RETURN
+  open the page
+SPACE, CRSR RIGHT
+  next screen
+CRSR LEFT
+  previous screen
+F1  this help
+F2  hang up
+F4  notices
+    (again: back)
+<-  show a hidden
+    menu
+RUN/STOP
+  stop typing
+---
+TYPING
+
+DEL rubs out,
+RETURN sends,
+RUN/STOP stops
+typing.
+
+££9 and ££0 turn
+reverse on and off.
+
+Some pages need a
+Commodore 64 (games
+and pictures): they
+say so.
+
+Press any key.

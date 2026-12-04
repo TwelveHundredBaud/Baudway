@@ -1,0 +1,65 @@
+# Profile pictures (simplenet_pictures.py).
+# Colours: black, white, red, cyan, purple, green, blue, yellow, orange,
+# brown, light_red, dark_grey, grey, light_green, light_blue, light_grey
+
+dark = "black"         # B in the parts: the same in every picture
+light = "white"        # W in the parts: the same in every picture
+
+# The colours to choose from (the first is where a new picture starts)
+skin = ["light_red", "orange", "brown", "yellow", "light_grey"]
+hair = ["brown", "black", "orange", "yellow", "dark_grey", "grey", "light_grey", "white",
+        "red", "light_red", "purple", "blue", "light_blue", "cyan", "green", "light_green"]
+clothes = ["red", "blue", "green", "purple", "black", "white", "dark_grey", "grey",
+           "light_grey", "brown", "orange", "yellow", "cyan", "light_blue", "light_green",
+           "light_red"]
+background = ["blue", "dark_grey", "grey", "light_blue", "cyan", "purple", "green", "red",
+              "brown", "black"]
+
+# The lines on the picture screen, top to bottom: the groups below, and the
+# colours (skin, hair_color, clothes, background).
+screen = ["skin", "head", "eyes", "eyebrows", "mouth", "hair", "hair_color",
+          "facial_hair", "top", "clothes", "hat", "glasses", "extras", "background"]
+
+# The groups, in the order they're drawn (later ones go over earlier ones).
+# Each loads its parts from name.toml in this folder. To add a group, add it
+# here (and to screen above), then make its file; a part called "None" (all
+# dots) makes the group optional, and new pictures start with it.
+[[group]]
+name = "top"
+label = "Top"
+
+[[group]]
+name = "head"
+label = "Head"
+
+[[group]]
+name = "extras"
+label = "Extras"
+
+[[group]]
+name = "facial_hair"
+label = "Facial hair"
+
+[[group]]
+name = "eyes"
+label = "Eyes"
+
+[[group]]
+name = "eyebrows"
+label = "Eyebrows"
+
+[[group]]
+name = "mouth"
+label = "Mouth"
+
+[[group]]
+name = "hair"
+label = "Hair"
+
+[[group]]
+name = "glasses"
+label = "Glasses"
+
+[[group]]
+name = "hat"
+label = "Hat"

@@ -1,0 +1,28 @@
+# Doors help for the VIC-20: up to 20 characters a line, 23 a screen.
+DOORS
+
+Games run on the
+server; their lines
+are wrapped to fit.
+
+S search  A letters
+G genre   B back
+P play (a game's
+  screen)
+---
+PLAYING
+
+Type a line, RETURN
+sends it.
+RUN/STOP: key mode
+ (keys go straight
+ to the game)
+In key mode:
+ F7 type lines again
+ F5 scroll back,
+  CRSR up/down,
+  F5 again: back
+<- the menu
+ (F back to it)
+Another page or
+hanging up ends it.

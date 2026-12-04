@@ -1,0 +1,8 @@
+title = "Overlays"
+access = "guest"
+type = "app"           # app.py answers the module's requests
+vic20 = false          # (a C64 module)
+
+[module]               # the core (built from modules/overlays); the overlays
+file = "core.prg"      # are sent by app.py when the module asks for them
+about = "An example: it swaps small programs in and out when you press 1 or 2."

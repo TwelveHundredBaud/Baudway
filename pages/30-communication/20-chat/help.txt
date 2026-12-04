@@ -1,0 +1,42 @@
+# Help for the Chat page. Up to 23 lines of up to 38 characters fit on a
+# screen; a line of just --- starts the next screen (F1 shows it).
+CHAT
+
+The list: CRSR keys and RETURN join a
+  channel, J joins or makes one by
+  name. * official, + invited you.
+
+In a channel you type straight away:
+RETURN sends. RUN/STOP stops typing,
+then T talks, L leaves, <- the menu.
+
+Commands start with /:
+  /help      all of them
+  /help name one in detail
+  /who       who is here (@ = op)
+  /me text   an action
+  /msg name text   a private message
+  /report name reason
+  /join name    /leave    /list
+
+Messages from people you've blocked
+don't show.
+---
+RUNNING A CHANNEL
+
+The person who made a channel runs it,
+with anyone they /op:
+  /topic text       set the topic
+  /op /deop name    moderators
+  /kick name reason
+  /ban name minutes (0: for good)
+  /unban name
+  /mute /unmute name
+  /invite name      sends a notice
+  /lock /unlock     invite-only
+  /clear            clear the history
+  /close            close the channel
+
+Staff can also make a channel
+/official (listed first) or
+/unofficial.

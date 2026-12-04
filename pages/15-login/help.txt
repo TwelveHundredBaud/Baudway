@@ -1,0 +1,18 @@
+# Help for the Login page
+Login
+
+  L          log in
+  R          make a new account
+  O          log out
+  RUN/STOP   stop typing
+
+Logged in, apps know your name (chat,
+mail) and pages for members open.
+You stay logged in until you hang up
+or log out.
+
+Passwords show as * while you type.
+The line isn't encrypted: please use
+a password you don't use elsewhere.
+
+Press any key to go back.

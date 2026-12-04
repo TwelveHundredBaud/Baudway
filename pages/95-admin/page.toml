@@ -1,0 +1,16 @@
+title = "Admin"
+type = "app"           # runs app.py: who's online, bans, accounts, pages, log, new accounts, reports
+access = "moderator"   # moderators and owners only; everyone else doesn't see it in the menu
+fullscreen = true      # the whole screen: choose with CRSR up/down and RETURN (<- the menu)
+background_image = "none"
+# What each moderator may do here is set per person by owners (Accounts, P).
+# Owners are made on the server machine:  python3 simplenet_admin.py role NAME owner
+
+[fullscreen_box]
+x = 0
+y = 0
+w = 40
+h = 25
+style = "lines"
+frame = "light_red"
+text = "white"

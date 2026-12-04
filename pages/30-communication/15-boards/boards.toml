@@ -1,0 +1,35 @@
+# The message boards on this page, in the order they're listed.
+#   name    a short name for the database (letters, digits, - and _; don't
+#           change it once people have posted, or the board looks empty)
+#   title   what visitors see
+#   about   one line under the title
+#   read    the lowest group that may read it: guest, user, moderator, owner
+#   post    the lowest group that may start threads and reply
+
+[[board]]
+name = "general"
+title = "General"
+about = "Anything goes (within reason)."
+read = "guest"
+post = "user"
+
+[[board]]
+name = "c64"
+title = "C64 & Retro"
+about = "Hardware, software, repairs, memories."
+read = "guest"
+post = "user"
+
+[[board]]
+name = "games"
+title = "Games"
+about = "Old games, new games, high scores."
+read = "guest"
+post = "user"
+
+[[board]]
+name = "simplenet"
+title = "SimpleNet"
+about = "This site and the SimpleNet software."
+read = "guest"
+post = "user"

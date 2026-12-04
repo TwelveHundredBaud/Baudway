@@ -1,0 +1,36 @@
+# Help for Doors. Up to 23 lines of up to 38 characters fit on a
+# screen; a line of just --- starts the next screen (F1 shows it).
+DOORS
+
+Door games run on the server; the
+C64 shows their screen.
+
+Finding a game:
+  S search: a name, short name, or
+    its first letters
+  A alphabetic   G genre
+  CRSR + RETURN open   B back
+On a game's screen:
+  P play
+
+While a game runs every key goes to
+it, except:
+  <- the menu (F back to the game)
+  F1 this help   F4 notices
+---
+DOORS: PLAYING
+
+  F5 scroll back: CRSR up/down,
+     F5 again to come back
+Wide (80-column) games in half view:
+  F3 the other half
+  F6 the top or bottom
+  F7 the wide screen on/off
+W on a wide game's screen turns the
+wide screen on for every visit.
+
+Each day you have some door time
+(the status line counts down).
+Going to another page, or hanging
+up, ends the game: quit the game its
+own way first so it saves.

@@ -1,0 +1,8 @@
+# Copy this file to database.toml (next to simplenet_server.py) and fill in the
+# password. Keep database.toml private:  chmod 600 database.toml
+[database]
+host = "localhost"
+port = 3306
+user = "simplenet"
+password = "choose-a-password"
+database = "simplenet"

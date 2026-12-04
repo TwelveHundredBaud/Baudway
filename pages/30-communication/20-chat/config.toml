@@ -1,0 +1,9 @@
+# Chat settings (read by app.py; the engine is simplenet_chat.py)
+heading = "SimpleNet Chat"
+channels = ["lobby"]          # official channels made the first time chat runs
+                              # (after that, owners and chat admins use /official)
+max_channels = 1              # user channels one person can have open at a time
+max_length = 120              # longest message (the typing line scrolls; 120 at most)
+min_gap = 1.0                 # seconds between one person's messages
+message_sound = "click.sfx"   # played when someone else says something ("" = none)
+blocked_words = []            # not allowed in channel names, e.g. ["badword"]

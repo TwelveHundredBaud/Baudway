@@ -1,0 +1,5 @@
+# A sample file: a one-line BASIC program (try downloading it).
+name = "Hello"
+file = "hello.prg"
+category = "Programs"
+about = "A one-line BASIC program that says hello. LOAD it with ,8 and RUN it."

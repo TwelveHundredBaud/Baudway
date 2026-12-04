@@ -1,0 +1,41 @@
+# SimpleNet help: shown full screen when a visitor presses F1 while connected.
+# Lines of up to 38 characters (longer lines are wrapped). Up to 23 fit on a
+# screen; a line of just --- starts the next screen, and F1 shows it.
+# Lines starting with # are notes for you and are not shown.
+# A page can have its own help.txt in its folder, e.g. for a game's keys;
+# it is shown instead of this one while the visitor is on that page.
+SimpleNet keys
+
+  CRSR UP/DOWN   choose a page
+  RETURN         open the page
+  SPACE or CRSR RIGHT  next screen
+  CRSR LEFT      previous screen
+  F1             this help
+  F2             go to another site
+  F4             notices (again: back)
+  <-             show a hidden menu
+  any key        leave a picture
+  other keys     used by app pages
+  F2 (waiting)   give up waiting
+---
+TYPING
+
+When a page asks you to type, DEL
+rubs out, RETURN sends, and RUN/STOP
+stops typing.
+
+Colours: type ££ and then
+  1-8        a colour, like CTRL+1-8
+  !"#$%&'(   like C=+1-8 (shift 1-8)
+  9 and 0    reverse on and off
+  )          back to normal
+  ££          a ££ sign
+A colour lasts to the end of the line.
+Reverse shows everywhere; colours show
+where the site runs its colour module
+(you're asked "Allow?" for it).
+
+THE BADGE
+
+A badge in the top left corner means
+a notice is waiting. F4 shows it.

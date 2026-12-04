@@ -1,0 +1,66 @@
+# Help for the notices panel. Up to 23 lines of up to 38 characters fit on a
+# screen; a line of just --- starts the next screen (F1 shows it).
+NOTICES
+
+The badge in the top left corner means
+something is waiting: an envelope for
+mail, a die for a game invite, a
+speech bubble for chat or a note, a
+person for friends, a page for the
+boards, a chart for polls, a bell for
+a page, ! for the admins. The number
+is how many.
+
+F4 opens this panel, F4 again (or B)
+goes back. CRSR and RETURN choose
+(1-9 in menu mode), or the letters.
+
+The list:
+  P people online   S send a note
+  F friends         Y your profile
+  L look someone up C clear all
+  M sounds on/off   O page the owners
+Running: an app you keep running
+(Pet, say); RETURN on it stops it.
+---
+A NOTICE
+
+  G go to its page   R reply (a note)
+  V their profile    D delete
+  X report the sender (notes)
+  A accept, N decline (friends)
+A note can link to the page you
+pressed F4 on: it asks after you
+type it. G there opens that page.
+
+A PROFILE
+
+  S send a note      M send mail
+  A add a friend (accept, take back)
+  D decline          U unfriend
+  K block or unblock R report
+
+Friends lists your friends and the
+requests waiting: A adds a friend,
+K shows the people you've blocked.
+Someone you block can't send you
+notes, mail or invites, and isn't
+told.
+---
+YOUR PROFILE
+
+  P your picture
+  E about you
+  W where you are
+  O tell friends when you're online
+
+THE PICTURE
+
+Built from parts: a head, eyes, hair,
+a hat and more, or a ready-made one.
+  CRSR up/down     choose a part
+  CRSR left/right
+  or RETURN        change it
+  S save   D no picture   X cancel
+Your picture shows on your profile in
+full-screen mode.

@@ -1,0 +1,3 @@
+Page text goes here. Long lines are word-wrapped to fit the box.
+
+A line with only --- on it starts a new screenful.

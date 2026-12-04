@@ -1,0 +1,117 @@
+# Copy this folder to make a new page, e.g. pages/50-my-page
+# Folders starting with "_" are ignored by the server. Every setting is optional.
+
+title = "My page"        # menu title (default: made from the folder name)
+# type = "text"          # "text", "app" or "menu". A folder with page folders
+                         # inside is a sub-menu anyway: choosing it shows those
+                         # pages (with "< Back" first) and its text.txt. Its
+                         # layout and music carry on into the pages inside.
+# text = "text.txt"      # file holding the page text
+# hidden = true          # keep the page out of the menu
+# access = "guest"       # who may open it: "guest" (everyone), "user" (logged in),
+                         # "moderator" or "owner" (and the groups above). Without
+                         # it: the sub-menu's setting, else "user" (closed to
+                         # guests). The Admin page can change it.
+# login_text = "..."     # what a guest sees on a page for users (default: please log in)
+
+# Music: a .sid file in this folder or in pages/_shared.
+# Without this setting, music.sid in this folder is used if it exists;
+# otherwise the site music from site.toml plays, or nothing if there is none.
+# For theme.sid the server first looks for theme_pal.sid / theme_ntsc.sid to
+# match the visitor's machine. Tunes must fit in $1000-$2FFF.
+# music = "theme.sid"
+# song = 1               # which song in the file (default: the file's start song)
+# music = "none"         # silence on this page, even if there is site music
+
+# Sound effect when the page opens: a .sfx file here or in pages/_shared.
+# Without this setting, sound.sfx in this folder is used if it exists.
+# sound = "click.sfx"
+
+# Background picture: a 320x200 PNG in this folder or in pages/_shared.
+# Without this setting, background.png in this folder is used if it exists;
+# otherwise site.toml's [screen] background_image, or none.
+# The picture uses the page's background colour ([screen] background) as its
+# "empty" colour, and each 8x8 block can have one other colour. Parts under the
+# text box and menu are not sent. Detailed pictures get simplified a little
+# (about 130 different 8x8 blocks fit; the server log says if it had to merge).
+# background_image = "space.png"
+# background_image = "none"     # no picture on this page
+
+# Full-screen picture shown when the page opens; any key goes on to the text.
+# A 160x200 PNG (or 320x200, pixel pairs are averaged), or a Koala file
+# (.kla/.koa) from a C64 paint program. Each 4x8 block can use the background
+# colour plus 3 others. Without this setting, picture.png / picture.kla in this
+# folder is used if it exists. About 10 KB: roughly 3 seconds to load.
+# picture = "photo.png"
+# picture_background = "blue"   # the colour all blocks share (default: most common)
+
+# Full-screen mode: hide the menu while on this page. The visitor's <- key brings it
+# back. Apps can also switch with ctx.fullscreen(True/False). The text box then
+# uses [fullscreen_box] (default: the whole screen), see the end of this file.
+# fullscreen = true
+# vic20 = false         # the page needs a C64 (sprites, tiles, a picture):
+                         # VIC-20 visitors are told so (vic20_text = "..." says
+                         # it in your words). They get text only, in site.toml's
+                         # [vic20] layout; help_vic20.txt here is their help.
+
+# Colours shared by all multicolour sprites on this page
+# sprite_mc1 = "black"
+# sprite_mc2 = "white"
+
+# Layout changes for this page only (any keys from site.toml's sections):
+# [box]
+# frame = "green"
+# text = "light_green"
+
+# Sprites: up to 8 [[sprite]] entries, PNG files in this folder or pages/_shared.
+# Hi-res sprites are 24x21 pixels, one colour. Multicolour sprites are 12x21
+# (or 24x21 drawn with double-wide pixels): their own colour plus sprite_mc1
+# and sprite_mc2. Transparent pixels are see-through; in a PNG without
+# transparency, the colour of the top-left pixel is see-through.
+# (These go at the end of the file, after any [box]/[menu] sections.)
+#
+# [[sprite]]
+# image = "ufo.png"
+# x = 100                # pixels from the left edge of the screen (0-319)
+# y = 60                 # pixels from the top (0-199)
+# multicolor = false
+# expand_x = false       # double width
+# expand_y = false       # double height
+# behind = false         # true: text and background characters cover it
+# color = "cyan"         # optional: overrides the colour found in the PNG
+
+# Module: a machine-code add-on for the C64 client (see simplenet_modules.py;
+# authors start from modules/template/template.asm). The visitor is asked "Allow?"
+# once per visit. A module lives in one memory area and the server only sends
+# it when this page leaves that area free: "picture" modules can't go on pages
+# with a full-screen picture, "background" ones not on pages with a background
+# picture or on app pages, "menu" ones only on full-screen pages. The server
+# log says when a module wasn't sent and why.
+# (Like [[sprite]], put [module] after the plain settings at the top.)
+# [module]
+# file = "sampleplayer.prg"   # in this folder or pages/_shared
+# keep = true                 # stay loaded on the next pages (default: this page only)
+# about = "It plays the sounds on this page."   # (shown when the C64 asks "Allow?")
+# color = true                # the module shows the £ colour codes (like colortext)
+# color_bytes = 512           # room for the colour runs in its data area (default: all)
+# parts = ["mymod_gfx.prg"]   # more of it in other areas (up to two; see docs/modules.md)
+# vic20 = "mymod_vic.prg"     # the VIC-20's own module (and vic20_parts = [...])
+# [module.samples]            # sound files for sampleplayer.prg (keys 1-9)
+# files = ["boom.wav"]
+# rate = 5000
+# meter = { x = 12, y = 16, color = "light_green" }
+# [[module.data]]             # raw bytes for a module's data area
+# file = "table.bin"
+# offset = 0
+
+# [box] and [menu] style: "none", "lines", "solid", "checker", or 8 screen codes
+# of your own (see docs/pages.md, "Frames"). A text line of just === is a line
+# across the box, joined to the frame. For a fixed header, [box] dividers = [1]
+# draws one on row 1 of the box instead (used when the text has no ===).
+#
+# [fullscreen_box]       # the text box in full-screen mode (fullscreen = true)
+# x = 0
+# y = 8
+# w = 40
+# h = 17
+# style = "lines"

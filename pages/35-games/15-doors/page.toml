@@ -1,0 +1,22 @@
+title = "Doors"
+type = "app"           # runs app.py: the door games listed in config.toml
+access = "user"        # doors need a name for their player files
+fullscreen = true      # the whole screen (<- brings the menu back)
+background_image = "none"
+
+[fullscreen_screen]
+background = "black"
+border = "black"
+
+[box]                  # (menu mode)
+dividers = [1]         # a line under the heading (row 0), joined to the frame
+
+[fullscreen_box]       # the lists; while a door runs, app.py shrinks the box to a
+x = 0                  # corner so the door gets the screen
+y = 0
+w = 40
+h = 25
+style = "lines"
+frame = "dark_grey"
+text = "light_grey"
+dividers = [1]

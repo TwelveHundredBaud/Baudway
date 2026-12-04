@@ -1,0 +1,7 @@
+# Mail settings (read by app.py)
+per_screen = 9                # letters per screenful of the list (1-9)
+max_lines = 20                # longest letter, in typed lines
+max_letters = 200             # letters one inbox can hold; more are refused until some are deleted
+min_gap = 10.0                # seconds between one person's letters
+new_mail_sound = "click.sfx"  # played when a letter arrives while you read your mail ("" = none)
+sent_sound = ""               # played after sending ("" = none)

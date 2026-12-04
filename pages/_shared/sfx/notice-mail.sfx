@@ -1,0 +1,8 @@
+# Notice: mail - two soft rising notes (all notice sounds use the triangle wave)
+ad=$08 sr=$00 freq=784 wave=triangle+gate
+wait 7
+wave=triangle
+freq=1047 wave=triangle+gate
+wait 12
+wave=triangle
+wait 4

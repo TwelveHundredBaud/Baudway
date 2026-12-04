@@ -1,0 +1,6 @@
+title = "Picture page"
+access = "guest"       # who may open it: guest, user, moderator or owner (and up)
+# picture.png in this folder is shown full screen when the page opens.
+# Press any key on the C64 to go on to this page's text.
+# picture_background = "blue"   # optional: the colour every 4x8 block shares
+                                # (default: the most common colour in the picture)

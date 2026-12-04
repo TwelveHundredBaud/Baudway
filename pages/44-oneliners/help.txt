@@ -1,0 +1,21 @@
+# Help for the one-liners. Up to 23 lines of up to 38 characters fit on a
+# screen; a line of just --- starts the next screen (F1 shows it).
+ONE-LINERS
+
+A wall of short messages from the
+people who call here, newest at the
+bottom. Leave one for the next caller!
+
+  W          write a one-liner
+  CRSR, +/-  scroll back and forth
+  X          report a line
+  D          delete one (moderators)
+  A          ask me at login again
+  <-         the menu
+
+A one-liner is up to 70 characters.
+££9 and ££0 turn reverse on and off.
+
+When you log in, you're asked now and
+then if you'd like to leave one:
+Y yes, N not now, D don't ask again.

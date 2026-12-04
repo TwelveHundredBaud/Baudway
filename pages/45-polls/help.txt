@@ -1,0 +1,32 @@
+# Help for the polls. Up to 23 lines of up to 38 characters fit on a
+# screen; a line of just --- starts the next screen (F1 shows it).
+POLLS
+
+Open polls come first; * marks the
+ones you haven't voted in yet.
+
+  CRSR, RETURN  open a poll and vote
+  1-9           the same in menu mode
+  N             make a new poll
+  C             close your poll early
+  D             delete your poll
+  B             back to the list
+
+One vote each. Whoever makes a poll
+decides how long it runs, whether you
+can change your vote, and whether the
+results show before you vote.
+---
+MAKING A POLL
+
+Type the question, then the answers
+one at a time (2 to 9); RETURN alone
+when you're done. Then how many days
+it runs (0: until you close it), and
+answer two questions with Y or N:
+can people change their vote, and
+do the results show before voting?
+RUN/STOP stops without making it.
+
+Moderators make polls; members can
+too if this site allows it.

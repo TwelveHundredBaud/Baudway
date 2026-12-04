@@ -1,0 +1,5 @@
+# Last callers (read by app.py)
+show = 50              # how many calls the list goes back (CRSR scrolls)
+keep = 500             # calls kept in the database; the call numbers carry on
+merge_minutes = 10     # logging in again within this many minutes isn't a new call
+show_location = true   # the "where you are" line from each caller's profile

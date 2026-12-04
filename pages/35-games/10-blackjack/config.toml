@@ -1,0 +1,10 @@
+# Blackjack settings (read by app.py)
+start_tokens = 100     # everyone's tokens at the start of each week
+refill_hours = 4.0     # out of tokens: this long until another start_tokens
+bet_seconds = 15       # time to place a bet (then it is locked in)
+turn_seconds = 20      # time for each turn (then the player stands)
+min_bet = 5
+bet_step = 5           # each + / - changes the bet by this much
+decks = 6              # cards in the shoe (reshuffled when about a quarter is left)
+max_tables = 10        # tables open at once
+pause_seconds = 6      # between rounds, to see the results

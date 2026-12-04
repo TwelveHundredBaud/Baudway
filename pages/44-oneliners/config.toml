@@ -1,0 +1,7 @@
+# One-liners (read by app.py)
+max_length = 70        # characters in one line (it takes up to two rows)
+min_gap = 120.0        # seconds between one person's lines
+keep = 200             # the newest lines kept; older ones are removed
+ask_days = 7           # the login page asks "Leave a one-liner?" if you haven't
+                       # left one in this many days (0: never asks)
+blocked_words = []     # lines with these (any case) aren't posted, e.g. ["badword"]

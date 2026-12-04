@@ -1,0 +1,24 @@
+title = "Message boards"
+type = "app"           # runs app.py: boards, threads and posts
+access = "guest"       # guests may read the boards that allow it (boards.toml); posting needs an account
+fullscreen = true      # one post per screen: SPACE reads on (<- brings the menu back)
+background_image = "none"
+
+[fullscreen_box]
+x = 0
+y = 0
+w = 40
+h = 25
+style = "lines"
+frame = "light_blue"
+text = "white"
+
+# The boards' own module (build modules/boardedit into pages/_shared/modules): the £
+# colours in posts, and writing posts on the C64 with word wrap and the
+# cursor keys. Without it (or if the visitor says no), posts are typed a line
+# at a time and show without colours.
+[module]
+file = "boardedit.prg"
+color = true
+color_bytes = 512      # (the edit block starts at 512 in its data area)
+about = "It shows the colours in posts and lets you write posts with word wrap and the cursor keys."

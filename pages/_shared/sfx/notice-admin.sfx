@@ -1,0 +1,9 @@
+# Notice: from the admins - a lower double tone
+ad=$08 sr=$00 freq=392 wave=triangle+gate
+wait 8
+wave=triangle
+wait 3
+freq=392 wave=triangle+gate
+wait 8
+wave=triangle
+wait 4

@@ -1,0 +1,45 @@
+# Private: the real database login (database.toml.example is the template)
+database.toml
+
+# Python
+__pycache__/
+*.pyc
+
+# KickAssembler output. Built clients go in release/ (below); the modules
+# pages use (pages/_shared/modules, pages/36-files) are kept.
+*.sym
+*.dbg
+*.vs
+ByteDump.txt
+modules/**/*.prg
+client/*.prg
+
+# Test pages used while developing
+
+# Logs
+*.log
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Door games: the sysop's own games and each node's dropfiles
+doors/nodes/
+doors/dos/drive_x/*
+!doors/dos/drive_x/.keep
+doors/copies/
+
+# Files: uploads waiting for a moderator, and approved uploads (the live server's own)
+pages/36-files/pending/
+pages/36-files/files/up-*
+
+# Release builds (tools/build_clients): publish them as a GitHub Release
+release/
+
+# Your own copies of the build scripts (with your server's address): my_*
+tools/my_*

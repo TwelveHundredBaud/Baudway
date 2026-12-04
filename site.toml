@@ -1,0 +1,115 @@
+# SimpleNet site settings
+#
+# Colours: black, white, red, cyan, purple, green, blue, yellow, orange, brown,
+#          light_red, dark_grey, grey, light_green, light_blue, light_grey
+# Frame styles: none, lines, solid, checker, or your own: a list of 8 screen
+#   codes (top-left, top-right, bottom-left, bottom-right, horizontal,
+#   vertical, divider left end, divider right end), e.g.
+#   style = [0x70, 0x6E, 0x6D, 0x7D, 0x40, 0x5D, 0x6B, 0x73]   (= "lines")
+# x, y, w, h are in characters on the 40x25 screen and include the border.
+
+[server]
+host = "0.0.0.0"
+port = 6400
+idle_minutes = 30          # disconnect visitors silent this long (0 = never);
+                           # the C64 sends a keep-alive every ~2 minutes
+debug = false              # true: log every reply's messages, notifications and
+                           # POLLs (for chasing bugs; restart the server after changing)
+websocket_port = 0         # e.g. 6401: also take the web client's WebSocket
+                           # connections there (0 = off; restart the server after changing)
+# proxy_from = ["10.0.0.1"]  # a proxy in front of the server (nginx, HAProxy) at these
+                           # addresses sends the visitor's real address first (PROXY
+                           # protocol): see "Behind a proxy" in docs/hosting.md
+
+[screen]
+background = "black"
+border = "dark_grey"
+# background_image = "space.png"   # 320x200 PNG in pages/_shared, for pages without their own
+
+[box]                      # where page text is shown
+x = 1
+y = 1
+w = 38
+h = 15
+style = "lines"
+frame = "light_blue"
+text = "white"
+
+[menu]                     # one page per row inside the frame
+x = 1
+y = 17
+w = 38
+h = 7
+style = "solid"
+frame = "blue"
+text = "light_grey"
+highlight = "yellow"
+# back = "< Back"          # first entry of every sub-menu
+# more = "More"            # last entry when a menu has more pages than fit
+
+[sound]
+# Music for every page that has no music of its own (a file in pages/_shared).
+# A page can play its own tune or ask for silence; see pages/_template/page.toml.
+# Leave this unset and pages without music are silent.
+# music = "demo.sid"
+# song = 1
+
+[intro]
+# Screens shown once when a visitor connects, before the menu (page folders,
+# usually with hidden = true), in order: a key goes on to the next, Q (or <-)
+# skips to the menu. Empty: straight to the menu.
+# pages = ["05-intro", "42-callers", "44-oneliners", "45-polls"]   # title, last
+#                                        callers, one-liners, the newest poll
+# page = "05-intro"                       # (just one screen)
+
+[text]
+# Coloured text: the £ codes (£1-£8, shift+£1-8 colours, £9/£0 reverse; see
+# simplenet_text.py) show in colour when this module runs on the visitor's
+# C64, on every page that has no module of its own. To use it, build
+# modules/colortext into pages/_shared/modules and put its name here, e.g.
+#   color_module = "colortext.prg"
+# The "Allow?" question then comes with the first page. Empty (the default):
+# colours only on pages whose own module shows them, like the message boards'
+# (reverse works everywhere).
+color_module = ""
+color_about = "It shows the coloured text on this site."   # (shown when the C64 asks "Allow?")
+
+[background]
+# Apps a member can keep running after leaving their page (a pet that sends a
+# notice when it's hungry, say), until they log out or hang up.
+max_apps = 2               # at once, per member
+
+[notify]
+# Notices (new mail, game invites, notes): a badge in the top left corner for
+# a few seconds, and F4 opens the notices panel. See docs/hosting.md.
+# page = "12-notices"      # the page F4 opens
+# sprite = 7               # the badge's sprite and shape slot (games get the others)
+# slot = 15
+# x = 0                    # where the badge goes, in screen pixels
+# y = 0
+# seconds = 4              # how long it stays
+# repeat_sound = 20        # seconds before the same kind sounds again
+
+# The VIC-20 client's layout (22x23 characters; see docs/vic20.md). These are
+# the defaults: a text box at the top, the menu under it. VIC-20 colours for
+# characters and the border are 0-7 only (others become the nearest).
+# [vic20.screen]
+# background = "black"
+# border = "blue"
+# [vic20.box]
+# x = 0
+# y = 0
+# w = 22
+# h = 16
+# style = "lines"
+# frame = "cyan"
+# text = "white"
+# [vic20.menu]
+# x = 0
+# y = 16
+# w = 22
+# h = 7
+# style = "solid"
+# frame = "blue"
+# text = "white"
+# highlight = "yellow"

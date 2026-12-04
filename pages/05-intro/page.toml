@@ -1,0 +1,19 @@
+# The intro: shown once when a visitor connects, before the menu.
+# Turn it on in site.toml:  [intro]  pages = ["05-intro", "44-oneliners"]
+# It can use everything a page can (background.png, music, sound, sprites,
+# a picture), or be an app (type = "app" and an app.py that calls
+# ctx.go_back() to go on; ctx.in_intro is True). A text intro goes on with
+# any key. Q (or <-) skips the rest of the intro and goes to the menu.
+title = "Intro"
+hidden = true          # not in the menu
+fullscreen = true      # the whole screen; [fullscreen_box] below makes a smaller box
+
+[fullscreen_box]
+x = 2
+y = 6
+w = 36
+h = 12
+style = "lines"
+frame = "light_blue"
+text = "white"
+dividers = [1]         # a line under the title (row 0), joined to the frame

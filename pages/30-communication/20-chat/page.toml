@@ -1,0 +1,26 @@
+title = "Chat"
+access = "user"        # who may open it: guest, user, moderator or owner (and up)
+type = "app"           # runs app.py in this folder (the engine: simplenet_chat.py)
+fullscreen = true      # the chat gets the whole screen (<- brings the menu back)
+background_image = "none"
+
+[box]                  # (menu mode)
+dividers = [1]         # a line under the heading (row 0), joined to the frame
+
+[fullscreen_box]
+x = 0
+y = 0
+w = 40
+h = 25
+style = "lines"
+frame = "light_blue"
+text = "white"
+dividers = [1]         # a line under the heading (row 0), joined to the frame
+
+# The colour module (build modules/colortext into pages/_shared/modules): the £
+# colour codes in messages show in colour. Without it (or if the visitor says
+# no to "Allow?"), messages show in the box's colour; reverse still works.
+[module]
+file = "colortext.prg"
+color = true
+about = "It shows the colours people use in their chat messages."

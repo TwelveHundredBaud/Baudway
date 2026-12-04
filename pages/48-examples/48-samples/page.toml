@@ -1,0 +1,16 @@
+title = "Sample player"
+access = "guest"       # who may open it: guest, user, moderator or owner (and up)
+music = "none"         # the player uses the SID volume register; music would fight it
+
+# The module: built from modules/sampleplayer/sampleplayer.asm, kept in pages/_shared/modules.
+# It runs in the picture area, so this page can't have a full-screen picture.
+[module]
+file = "sampleplayer.prg"
+about = "It plays the sounds on this page when you press 1-9."   # (shown when the C64 asks "Allow?")
+
+# The sounds for keys 1-9. The server converts the WAV files (any rate,
+# 8 or 16 bit, mono or stereo) into the player's 4-bit format.
+[module.samples]
+files = ["boom.wav", "snare.wav", "zap.wav", "chime.wav"]
+rate = 5000            # samples per second: higher sounds better, fits less
+meter = { x = 12, y = 16, color = "light_green" }   # 16 cells wide

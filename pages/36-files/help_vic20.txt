@@ -1,0 +1,14 @@
+# Help for Files on the VIC-20 (22 columns).
+FILES
+
+On a VIC-20 you can
+look through the files.
+Downloads, uploads and
+listening need a C64
+for now.
+
+  S search
+  A alphabetic
+  C category
+  CRSR + RETURN open
+  B back

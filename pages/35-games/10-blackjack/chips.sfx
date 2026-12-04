@@ -1,0 +1,10 @@
+# chips clicking onto the table
+ad=$00 sr=$00 freq=4200 wave=noise+gate
+wave=noise
+wait 2
+freq=5400 wave=noise+gate
+wave=noise
+wait 3
+freq=4700 wave=noise+gate
+wave=noise
+wait 2

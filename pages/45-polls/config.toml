@@ -1,0 +1,7 @@
+# Polls (read by app.py)
+members_may = false    # members (users) may make polls too, not only moderators
+                       # with polls.make and owners
+member_wait_days = 7   # a member makes at most one poll in this many days
+max_days = 30          # the longest a poll can run (0 days: until it's closed)
+notify_new = true      # a new poll sends a notice to everyone online
+notify_at_login = true # logging in tells you about open polls you haven't voted in

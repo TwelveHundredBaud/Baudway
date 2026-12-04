@@ -1,0 +1,5 @@
+This is a sub-menu.
+
+Its pages are the folders inside pages/50-more. Pick "< Back" at the top of the menu to return to the main menu.
+
+The highlight colour in this sub-menu comes from its page.toml, and the pages inside use it too.

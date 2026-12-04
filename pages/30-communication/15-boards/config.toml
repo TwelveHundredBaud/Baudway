@@ -1,0 +1,7 @@
+# Message boards (read by app.py)
+max_lines = 40         # typed lines in one post, without the module (each up to 120 characters)
+min_gap = 30.0         # seconds between one person's posts
+edit_minutes = 60      # how long after posting a post can be edited (0: any time)
+quote_lines = 3        # lines of the post being answered that Q quotes
+profile_page = "12-notices"   # V opens a poster's profile there
+max_chars = 2000       # characters in one post written with the module (up to 4000)

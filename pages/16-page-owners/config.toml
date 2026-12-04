@@ -1,0 +1,5 @@
+# Page the owners (read by app.py)
+also_moderators = false  # page the moderators too, not only the owners
+min_gap = 300.0          # seconds between one person's pages
+keep_minutes = 60        # how long a page waits for an owner to see it
+chat_page = "30-communication/20-chat"    # where "go there" on the page notice takes an owner

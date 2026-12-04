@@ -1,0 +1,11 @@
+# a sad slide down
+ad=$0a sr=$00 freq=392 wave=triangle+gate
+wait 9
+wave=triangle
+freq=330 wave=triangle+gate
+wait 9
+wave=triangle
+freq=262 wave=triangle+gate
+wait 18
+wave=triangle
+wait 8

@@ -1,0 +1,8 @@
+title = "More pages"
+access = "guest"       # (the pages inside take this too, unless they set their own)
+# A folder with page folders inside is a sub-menu (type = "menu" also works).
+# Its text.txt is shown when you open it. Layout settings here ([box], [menu],
+# [screen]) and music apply to the pages inside, unless they set their own.
+
+[menu]
+highlight = "light_green"

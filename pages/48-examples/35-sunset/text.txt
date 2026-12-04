@@ -1,0 +1,5 @@
+That was a picture page.
+
+The picture is picture.png in this page's folder: a 160x200 PNG (320x200 works too). The server turns it into a C64 multicolour bitmap. Koala files (.kla) from C64 paint programs can be used as they are.
+
+Pressing any key on the picture brings you to this text.

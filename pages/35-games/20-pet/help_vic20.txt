@@ -1,0 +1,16 @@
+# Help for the Pet page on the VIC-20 (20 characters a line).
+PET
+
+Your own pet: it
+waits for you
+between calls.
+
+F feed  P play
+S sleep or wake
+T a pat
+R rename it
+
+K keeps it running
+on other pages: it
+sends a notice when
+it needs you.

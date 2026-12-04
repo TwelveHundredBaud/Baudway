@@ -1,0 +1,3 @@
+title = "Page the owners"
+type = "app"           # runs app.py: ask the owners to come and chat
+access = "user"        # members only (an owner answers with a note)

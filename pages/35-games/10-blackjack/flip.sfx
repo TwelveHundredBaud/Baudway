@@ -1,0 +1,7 @@
+# a card turning over
+ad=$00 sr=$00 freq=2600 wave=noise+gate
+wave=noise
+wait 3
+freq=3600 wave=noise+gate
+wave=noise
+wait 3

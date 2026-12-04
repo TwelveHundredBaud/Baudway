@@ -1,0 +1,36 @@
+# Help for Blackjack. Up to 23 lines of up to 38 characters fit on a
+# screen; a line of just --- starts the next screen (F1 shows it).
+BLACKJACK
+
+Choose a table, or start your own:
+public, or invite-only (I invites).
+
+Betting (15 seconds):
+  + / - or CRSR up/down: 5 more/less
+  A all in   D lock in your bet
+Your turn (20 seconds):
+  H hit   S stand   D double down
+Any time:
+  C chat on/off   T talk
+  I invite someone   L leave
+  <- the menu (F back to the table)
+---
+THE RULES
+
+Get closer to 21 than the dealer
+without going over. Cards 2-10 count
+as shown, J Q K count 10, an ace 1 or
+11. An ace and a 10 is blackjack.
+
+Blackjack pays 3:2, a win pays 1:1, a
+tie gives your bet back. The dealer
+stands on 17. Double down doubles your
+bet for one more card.
+
+TOKENS
+
+Everyone starts with 100 tokens; run
+out and you get 100 more after 4
+hours. Each Sunday the top 5 are kept
+as last week's winners and everyone
+starts again with 100.

@@ -1,0 +1,30 @@
+# Help for the Pet page. Up to 23 lines of up to 38 characters a screen;
+# a line of just --- starts the next screen.
+PET
+
+Adopt a cat, a dog or a blob, and
+give it a name. It lives on this
+server and waits for you between
+calls.
+
+  F feed it      P play with it
+  S sleep/wake   T give it a pat
+  R rename it
+  <- the menu (the pet in the box);
+     V back to the room
+
+Its bars: food, fun and energy. They
+go down as time passes (slowly while
+you're away). Under a quarter it gets
+grumpy. It never dies: look after it
+and it cheers up again.
+---
+PET: WHILE YOU'RE ELSEWHERE
+
+  K keep it running while you're on
+    other pages: it sends you a
+    notice when it needs you, and
+    "go there" brings you back.
+
+It stops when you log out or hang up,
+or from the notices panel (F4).

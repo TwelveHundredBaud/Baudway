@@ -1,0 +1,4 @@
+# A short noise click, shared by several pages (sound = "click.sfx")
+ad=$00 sr=$00 freq=3000 wave=noise+gate
+wave=noise
+wait 2

@@ -1,0 +1,13 @@
+# Humbug by Graham Cluley (public domain): an ordinary DOS program, run in
+# DOSEMU2's terminal mode. Its files go in doors/dos/drive_x/HUMBUG under the
+# SimpleNet folder (see doors/dos/README.txt).
+name = "Humbug"
+genre = "Adventure"
+about = "Sidney Widdershins is sent to his Grandad's for the school holidays. A text adventure by Graham Cluley."
+type = "dos"
+console = true
+copy = true
+mode = "half"
+folder = "doors/dos"
+dos_dir = "HUMBUG"
+command = ["sh", "run_dos_door.sh", "{node}", "{dropdir}", "{dos_dir}", "HUMBUG.EXE"]

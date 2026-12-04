@@ -1,0 +1,3 @@
+title = "Latest News"
+access = "guest"       # who may open it: guest, user, moderator or owner (and up)
+music = "demo.sid"       # from pages/_shared/sid

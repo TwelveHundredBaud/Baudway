@@ -1,0 +1,9 @@
+# Files: downloads, previews and uploads (read by app.py). See docs/hosting.md,
+# "Files". Each file is a .toml in the files/ folder here (copy _template.toml).
+
+downloads_per_day = 2    # per member (0: no limit); previews don't count
+unlimited_role = "moderator"   # this group and up has no limit ("owner", "none")
+default_drive = 8        # offered when a member hasn't chosen one
+
+uploads = true           # members can ask for upload rights (false: no uploads)
+max_upload_kb = 100      # the largest file a member can upload

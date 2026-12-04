@@ -1,0 +1,8 @@
+# Notice: message boards (a reply, or someone named you) - a falling pair, like a page turning
+ad=$06 sr=$00 freq=1319 wave=triangle+gate
+wait 4
+wave=triangle
+freq=988 wave=triangle+gate
+wait 8
+wave=triangle
+wait 4

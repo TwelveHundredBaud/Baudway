@@ -1,0 +1,10 @@
+       Welcome to SimpleNet!
+
+A little corner of the net for the
+Commodore 64.
+
+Log in from the menu to get mail,
+notes and game invites.
+
+
+   Any key: next   Q: skip to menu

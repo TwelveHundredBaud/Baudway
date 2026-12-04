@@ -1,0 +1,51 @@
+# Help for the message boards. Lines of up to 38 characters; up to 23 fit
+# on a screen, and a line of just --- starts the next screen (F1 shows it).
+MESSAGE BOARDS
+
+Choose a board, then a thread, with
+CRSR up/down and RETURN (1-9 in menu
+mode). * marks threads with posts you
+haven't read. N starts a new thread,
+A marks everything read.
+
+Reading: one post per screen. SPACE
+or RETURN reads on: the rest of a long
+post, then the next post.
+  N/P       next/previous post
+  CRSR, +/- scroll the post
+  R/Q       reply/reply quoting it
+  V         who wrote it (profile)
+  E/D       edit/delete your own post
+  X         report it
+  H         a blocked person's post
+  B         back    ?  all keys
+---
+WRITING A POST
+
+Type anywhere: the CRSR keys move the
+cursor, the text wraps as you type.
+  RETURN    a new paragraph
+  DEL/INST  delete/insert
+  HOME      to the start
+  F7        send (or CTRL+S)
+  RUN/STOP  throw it away (asks)
+A counter shows how much you've used.
+
+If you said no to "Allow?", you write
+a line at a time; RETURN alone ends.
+Then S sends, C writes more, U takes
+back the last line, L changes a line,
+D deletes one, I inserts one, X throws
+it away. CRSR up/down scroll.
+---
+COLOURS
+
+Type ££ and then:
+  1-8        colours, like CTRL+1-8
+  !"#$%&'(   like C=+1-8 (shift 1-8)
+  9 and 0    reverse on and off
+  )          back to normal
+  ££          a ££ sign
+A colour lasts to the end of the line.
+
+Example: ££3Hello££) shows Hello in red.

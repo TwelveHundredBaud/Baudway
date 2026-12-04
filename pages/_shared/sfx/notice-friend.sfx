@@ -1,0 +1,9 @@
+# Notice: friends (online, requests) - two quick high notes, a little "hi!"
+ad=$05 sr=$00 freq=1175 wave=triangle+gate
+wait 3
+wave=triangle
+wait 2
+freq=1568 wave=triangle+gate
+wait 6
+wave=triangle
+wait 4

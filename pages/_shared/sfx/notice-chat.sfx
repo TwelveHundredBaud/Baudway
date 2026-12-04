@@ -1,0 +1,5 @@
+# Notice: chat mention or note - a single bright blip
+ad=$05 sr=$00 freq=1568 wave=triangle+gate
+wait 5
+wave=triangle
+wait 4

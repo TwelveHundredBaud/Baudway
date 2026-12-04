@@ -1,0 +1,20 @@
+# Sound effect: one line = one frame (1/60 s, or 1/50 s while a PAL tune plays).
+# Settings on a line are written to the SID together; "wait N" adds N quiet frames.
+# Uses voice 3 unless a line says voice=1 or voice=2 (it stays in effect after).
+# A tune playing at the same time may also use voice 3, so keep effects short.
+#
+#   freq=Hz          pitch in Hz (converted for PAL or NTSC, so it sounds the same)
+#   wave=pulse+gate  triangle, saw, pulse, noise; add +gate to start a note,
+#                    leave gate off to let it fade; also +sync, +ring
+#   pw=0-4095        pulse width (2048 = square)
+#   ad=$09  sr=$00   attack/decay and sustain/release, one hex digit each
+#   volume=0-15      master volume (only matters when no music is playing)
+#   r0=..r24=        any SID register directly, e.g. r23=$f1
+#   Numbers can be decimal, $hex or 0xhex. Limit: about 80 frames per effect.
+
+# A short rising "blip"
+ad=$08 sr=$00 pw=2048 freq=880 wave=pulse+gate
+freq=1100
+freq=1320
+wave=pulse
+wait 6

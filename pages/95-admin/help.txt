@@ -1,0 +1,23 @@
+# Help for the Admin page (up to 23 lines of up to 38 characters)
+Admin
+
+CRSR up/down moves, RETURN chooses,
+like the menu. Long lists have "Go to
+next page" at the end. X goes back.
+The letters in brackets work too.
+
+Who's online: kick, ban, or no new
+  accounts from that address
+Bans: unban
+Accounts: ban, unban, clear profile;
+  owners: moderator, user, permissions
+Pages: the lowest group that may open
+  each page
+New accounts: close or open them
+Reports: read, look up the account,
+  close with what was done
+
+Every action asks for a reason and
+goes into the action log.
+
+Press any key to go back.

@@ -1,0 +1,17 @@
+title = "Notices"
+type = "app"           # runs app.py: notices waiting for you, who's online, notes
+access = "user"        # logged-in visitors only (guests have no notices)
+login_text = "Notices are for members: new mail, game invites and notes from other visitors.\n\nPlease log in first: choose Login in the menu."
+# F4 opens this page from anywhere (site.toml [notify] page = this folder);
+# F4 again goes back. Settings for notes are in config.toml.
+fullscreen = true      # the whole screen: choose with CRSR up/down and RETURN
+background_image = "none"
+
+[fullscreen_box]
+x = 0
+y = 0
+w = 40
+h = 25
+style = "lines"
+frame = "cyan"
+text = "white"

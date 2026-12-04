@@ -1,0 +1,34 @@
+# Help for the Mail page. Up to 23 lines of up to 38 characters fit on a
+# screen; a line of just --- starts the next screen (F1 shows it).
+MAIL
+
+The list:
+  1-9        read a letter (* = new)
+  W          write a letter
+  S / I      sent letters / inbox
+  N / P      more letters
+
+A letter:
+  R          reply
+  D          delete (asks first)
+  B          back to the list
+
+A letter that arrives while you're
+reading your mail shows straight away;
+on other pages the badge tells you.
+---
+WRITING A LETTER
+
+Type the name (or the number of one of
+the friends listed), the subject, then
+the letter a line at a time. RETURN
+alone (or RUN/STOP) ends it. Then:
+  S          send
+  C          carry on writing
+  X          throw it away
+
+<- shows the menu; F carries on with
+the letter, it's all still there.
+
+People who blocked you (or you them)
+can't be sent mail.

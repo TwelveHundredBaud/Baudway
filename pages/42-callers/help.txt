@@ -1,0 +1,16 @@
+# Help for Last callers (up to 23 lines of up to 38 characters)
+LAST CALLERS
+
+Who has called lately, newest at the
+top: the call number, the name, where
+they are (from their profile) and
+when. Every login is a call; calling
+back within a few minutes isn't.
+
+  CRSR, +/-  scroll back and forth
+  <-         the menu
+
+Tell people where you are on your
+profile: F4, Your profile, W.
+
+Press any key to go back.

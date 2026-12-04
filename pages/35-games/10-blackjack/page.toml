@@ -1,0 +1,18 @@
+title = "Blackjack"
+access = "guest"       # guests can watch public tables; playing needs an account
+type = "app"           # runs app.py in this folder (settings: config.toml)
+fullscreen = true      # the table gets the screen (<- brings the menu back, F returns)
+# (VIC-20 visitors get the same tables as text)
+
+[fullscreen_screen]    # green felt
+background = "green"
+border = "dark_grey"
+
+[fullscreen_box]       # the message box under the table (the welcome screen makes
+x = 0                  # it fill the screen); colours 0-7: the table uses
+y = 17                 # multicolour tiles
+w = 40
+h = 8
+style = "lines"
+frame = "white"
+text = "white"

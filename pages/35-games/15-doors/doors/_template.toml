@@ -1,0 +1,44 @@
+# A door game: copy this file in this folder (doors/), e.g. to lord.toml, and
+# fill it in. Files starting with _ are left out. name and command are needed;
+# everything else is optional. The settings:
+#
+#   name       = "Legend of the Red Dragon"
+#   shortname  = "LorD"        up to 8 characters, for lists and "who's online"
+#                              (left out: the name, or its initials if longer: LotRD)
+#   alpha      = "Le"          the Alphabetic folder (left out: the name's first two
+#                              letters, after a leading The / A / An)
+#   genre      = "RPG"         or a list: ["RPG", "Strategy"] (left out: Unsorted)
+#   about      = "..."         a line or two for the game's info screen
+#   type       = "linux"       or "dos" (runs under DOSEMU2: see doors/dos/README.txt)
+#   console    = false         (dos) true: an ordinary DOS program, not a door (a
+#                              text adventure): DOSEMU2 shows its screen, no COM port
+#   dos_dir    = "LORD"        (dos) its folder under doors/dos/drive_x, for {dos_dir}
+#                              (left out: the shortname's letters, up to 8)
+#   copy       = false         true: each member plays their own copy of the game
+#                              (their own saved games), made the first time
+#   mode       = "screen"      "screen": the door is 40 columns wide (Linux doors
+#                              that follow COLUMNS); "wrap": an 80-column door that
+#                              just prints, lines wrapped at 40; "half": an 80x25
+#                              door seen half at a time (F3 the other half, F6 the
+#                              top or bottom). wrap and half doors can also use the
+#                              wide screen (80 columns: wide80.prg in pages/35-games/15-doors
+#                              or pages/_shared; each member turns it on with W)
+#   folder     = "doors/lord"  where it runs (under the SimpleNet folder, or a full path)
+#   command    = ["./lord", "{dropfile}"]   no shell; these get filled in:
+#                {dropfile} DOOR.SYS   {dorinfo} DORINFO1.DEF   {dropdir} their folder
+#                {node} {user} {minutes} {baud} {folder} {dos_dir}
+#   encoding   = "utf-8"       what the door writes ("cp437" is the default for dos
+#                              doors; console programs come through as utf-8)
+#   backspace  = "del"         what DEL sends: "del" (127) or "bs" (8; dos default)
+#   players    = 0             most people in this door at once (0: as many as nodes)
+#   minutes    = 0             most minutes per visit (0: what's left of the day)
+#   access     = "user"        who may play: "user", "moderator" or "owner"
+#   com        = 0             the COM port in the dropfiles (0 local; dos default 1)
+#   vic20      = true          false: not on the VIC-20 (its 22 columns: the door's
+#                              lines are word-wrapped, see docs/vic20.md)
+
+name = "My game"
+genre = "Unsorted"
+about = "A line or two about it."
+folder = "doors/mygame"
+command = ["./mygame", "{dropfile}"]

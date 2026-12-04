@@ -1,0 +1,11 @@
+# Text files get LF in the repository (and the usual line endings on checkout)
+* text=auto
+
+# C64 and media files are binary
+*.prg binary
+*.sid binary
+*.kla binary
+*.koa binary
+*.bin binary
+*.wav binary
+*.png binary

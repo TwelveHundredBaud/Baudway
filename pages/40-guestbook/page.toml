@@ -1,0 +1,3 @@
+title = "Guestbook"
+access = "guest"       # who may open it: guest, user, moderator or owner (and up)
+type = "app"     # runs app.py in this folder

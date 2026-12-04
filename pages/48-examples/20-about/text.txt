@@ -1,0 +1,7 @@
+Built for the Commodore 64.
+
+Every menu entry is a folder under pages/ on the server. Each folder holds its own text, and later its own music, sound effects and sprites.
+
+Lines can be indented:
+  - like this
+  - and this

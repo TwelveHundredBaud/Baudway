@@ -1,0 +1,21 @@
+title = "Last callers"
+type = "app"           # runs app.py: who logged in lately
+access = "guest"       # anyone may look
+fullscreen = true      # the whole screen (<- brings the menu back)
+background_image = "none"
+
+[box]                  # (menu mode)
+dividers = [1]         # a line under the heading (row 0), joined to the frame
+
+[fullscreen_box]
+x = 0
+y = 0
+w = 40
+h = 25
+style = "lines"
+frame = "light_blue"
+text = "white"
+dividers = [1]         # a line under the heading (row 0), joined to the frame
+
+# It can also be one of the intro's screens (site.toml [intro] pages): any
+# key goes on, Q skips to the menu.

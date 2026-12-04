@@ -1,0 +1,10 @@
+title = "About this server"
+access = "guest"       # who may open it: guest, user, moderator or owner (and up)
+music = "none"           # quiet page
+sound = "click.sfx"      # from pages/_shared/sfx
+
+[box]                    # this page's text box looks different
+style = "checker"
+frame = "green"
+text = "light_green"
+dividers = [1]           # a line under the title (row 0), joined to the frame

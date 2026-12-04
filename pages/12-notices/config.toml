@@ -1,0 +1,12 @@
+# Notes between visitors (read by app.py)
+min_gap = 10.0        # seconds between one person's notes
+max_waiting = 3       # unread notes one person can have waiting from the same sender
+
+# Profiles: "Send mail" opens this page (a folder path under pages/; empty: no mail)
+mail_page = "30-communication/10-mail"
+
+# "Page the owners" in the list sends a page through this page's app (empty: no paging here)
+page_owners = "16-page-owners"
+
+# Upload rights requests (A allow / N decline here) go to this page's app
+files_page = "36-files"

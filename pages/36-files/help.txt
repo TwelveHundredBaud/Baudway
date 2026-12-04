@@ -1,0 +1,47 @@
+# Help for Files. Up to 23 lines of up to 38 characters fit on a
+# screen; a line of just --- starts the next screen (F1 shows it).
+FILES
+
+Programs, disk images, SID music,
+sampled sounds and pictures, saved
+straight to your disk drive.
+
+Finding a file:
+  S search: a name or its first
+    letters
+  A alphabetic   C category
+  CRSR + RETURN open   B back
+On a file's screen:
+  D download (it asks the drive
+    number and remembers it)
+  V view a picture
+  L listen to a tune or a clip
+  W write a disk image to a disk
+    (this erases the disk!)
+  F save a disk image as a .d64
+    file: it needs a hard drive,
+    SD2IEC or Ultimate
+---
+FILES: SENDING AND LIMITS
+
+While a file moves the screen shows
+a bar. RUN/STOP stops it.
+
+Downloads a day can be limited:
+the main screen says how many are
+left today.
+
+Uploads:
+  U asks the moderators for upload
+    rights; their answer comes as a
+    notice (F4).
+  Once allowed, U sends a file from
+  your disk. Give it a name, a
+  category and a line about it. It
+  shows in the list once a
+  moderator has approved it.
+
+In the web client, files save to
+your computer (D, W or F), and U
+opens your browser's file picker
+when you press RETURN.

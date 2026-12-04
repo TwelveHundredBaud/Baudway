@@ -1,0 +1,18 @@
+title = "Pet"
+access = "guest"       # guests see what it is; adopting needs an account
+type = "app"           # runs app.py in this folder (settings: config.toml)
+fullscreen = true      # the pet's room gets the screen (<- brings the menu back)
+music = "none"
+
+[fullscreen_screen]    # the room
+background = "blue"
+border = "light_blue"
+
+[fullscreen_box]       # the box under the room (the floor is rows 13-14)
+x = 0
+y = 15
+w = 40
+h = 10
+style = "lines"
+frame = "light_blue"
+text = "white"

@@ -1,0 +1,16 @@
+# Pet settings. The numbers go from 0 to 100; under 25 the pet is grumpy and
+# (when it runs in the background) sends a notice.
+
+# How fast they drop, per hour, while the member is connected
+food_per_hour = 30
+fun_per_hour = 24
+energy_per_hour = 18     # (while awake)
+sleep_per_hour = 90      # energy back while asleep
+
+# While the member is away (offline, or ten minutes and more without a look),
+# everything goes at this share of the speed: 0.05 means a full pet gets
+# hungry in about three days.
+away = 0.05
+
+# Background notices: at most one every so many minutes
+notice_gap_minutes = 10

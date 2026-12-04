@@ -1,0 +1,7 @@
+# a card sliding across the felt
+ad=$04 sr=$00 freq=900 wave=noise+gate
+freq=1300
+freq=1800
+freq=2300
+wave=noise
+wait 4

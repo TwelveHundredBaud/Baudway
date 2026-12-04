@@ -1,0 +1,3 @@
+# Login (read by app.py)
+oneliners_page = "44-oneliners"   # logging in asks "Leave a one-liner?" now and then
+                                  # (see its config.toml ask_days); empty: never asks

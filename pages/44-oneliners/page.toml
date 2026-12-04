@@ -1,0 +1,23 @@
+title = "One-liners"
+type = "app"           # runs app.py: the wall of one-liners
+access = "guest"       # guests may read; writing needs an account
+fullscreen = true      # the whole screen (<- brings the menu back)
+background_image = "none"
+
+[box]                  # (menu mode)
+dividers = [1]         # a line under the heading (row 0), joined to the frame
+
+[fullscreen_box]
+x = 0
+y = 0
+w = 40
+h = 25
+style = "lines"
+frame = "light_blue"
+text = "white"
+dividers = [1]         # a line under the heading (row 0), joined to the frame
+
+# It can also be one of the intro's screens (site.toml [intro] pages): then
+# it only shows the wall, any key goes on and Q skips to the menu. The
+# login page asks people now and then if they want to leave one (its
+# config.toml oneliners_page).

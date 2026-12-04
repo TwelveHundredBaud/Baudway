@@ -1,0 +1,5 @@
+title = "Mail"
+type = "app"           # runs app.py: letters between account names
+access = "user"        # logged-in visitors only; guests who find it see login_text
+login_text = "Mail is for members: send letters to other visitors by their account name.\n\nPlease log in first: choose Login in the menu."
+# Letters are kept in MariaDB (database.toml), in the table `mail`.

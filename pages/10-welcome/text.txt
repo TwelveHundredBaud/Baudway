@@ -1,0 +1,3 @@
+Welcome to the SimpleNet server.
+
+Use the cursor keys to pick a page from the menu and press RETURN to read it. SPACE shows the next screenful of a long text, CRSR LEFT goes back. F1 shows all the keys, F2 goes to another site.

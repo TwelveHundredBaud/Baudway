@@ -1,0 +1,14 @@
+# a little fanfare
+ad=$09 sr=$00 pw=2048 freq=523 wave=pulse+gate
+wait 5
+wave=pulse
+freq=659 wave=pulse+gate
+wait 5
+wave=pulse
+freq=784 wave=pulse+gate
+wait 5
+wave=pulse
+freq=1047 wave=pulse+gate
+wait 12
+wave=pulse
+wait 8

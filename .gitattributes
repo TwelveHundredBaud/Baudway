@@ -9,3 +9,7 @@
 *.bin binary
 *.wav binary
 *.png binary
+
+# DOS games are kept exactly as they came (CR LF text, data files): git
+# must not change their line endings
+doors/dos/drive_x/** -text

@@ -214,6 +214,20 @@ def account(db, name: str = None, uid: int = None) -> dict | None:
             "created": created, "last_login": last}
 
 
+def accounts(db, part: str = "") -> list[dict]:
+    """Every account ({"id", "name", "role", "last_login"}) by name; with
+    part, only names that contain it (any case)."""
+    ensure(db)
+    with db.cursor() as cur:
+        cur.execute("SELECT u.id, u.name, u.last_login, r.role FROM users u "
+                    "LEFT JOIN user_roles r ON r.user_id = u.id ORDER BY u.name_key")
+        rows = cur.fetchall()
+    part = part.strip().lower()
+    return [{"id": int(uid), "name": name, "last_login": last,
+             "role": role if role in RANK else "user"}
+            for uid, name, last, role in rows if part in name.lower()]
+
+
 def role_of(db, uid: int) -> str:
     ensure(db)
     with db.cursor() as cur:

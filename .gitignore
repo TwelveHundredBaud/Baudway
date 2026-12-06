@@ -32,6 +32,15 @@ desktop.ini
 doors/nodes/
 doors/dos/drive_x/*
 !doors/dos/drive_x/.keep
+!doors/dos/drive_x/HUMBUG/
+# Usurper (GPL) comes with SimpleNet; the game it makes when it's set up
+# (players, news, mail, the sysop's settings) stays on each server
+!doors/dos/drive_x/USURPER/
+doors/dos/drive_x/USURPER/DATA/
+doors/dos/drive_x/USURPER/NODE*/
+doors/dos/drive_x/USURPER/*.LOG
+doors/dos/drive_x/USURPER/*.CFG
+doors/dos/drive_x/USURPER/*.FLG
 doors/copies/
 
 # Files: uploads waiting for a moderator, and approved uploads (the live server's own)

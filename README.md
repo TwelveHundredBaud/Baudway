@@ -101,6 +101,21 @@ The example pages' pictures, sprites, music and sounds were made for
 SimpleNet. The sample player's sounds can be rebuilt from scratch with
 `python3 tools/make_samples.py`.
 
+**Humbug**, the example DOS game on the Doors page (in
+`doors/dos/drive_x/HUMBUG`), is a text adventure by
+[Graham Cluley](https://grahamcluley.com/). It was shareware until May
+1997, when he placed it in the public domain (see its `HUMBUG.DOC`). It's
+included as an example of running an ordinary DOS program as a door game.
+
+**Usurper** 0.20e, the example multiplayer DOS door (in
+`doors/dos/drive_x/USURPER`), is by Jakob Dangarden (JAS Software), who
+released it under the GNU General Public License, version 2 or later. Its
+licence (`COPYING`) and its release archive with the source are in
+`doors/dos/drive_x/USURPER` and its `source` folder; the source is also at
+[github.com/rickparrish/Usurper](https://github.com/rickparrish/Usurper).
+Usurper has violence, drugs and adult themes; its editor can turn the rough
+parts off.
+
 ## License
 
 MIT: see [LICENSE](LICENSE). Use it, change it, host your own site, build

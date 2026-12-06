@@ -52,7 +52,10 @@ on the wide screen (W on the game's screen) and see all 80 columns.
 Ordinary DOS programs (not doors)
 ---------------------------------
 A text adventure or other DOS program that uses the screen and keyboard
-(not a COM port) runs in DOSEMU2's terminal mode instead
+(not a COM port) runs in DOSEMU2's terminal mode instead. Humbug comes with
+SimpleNet as the example (drive_x/HUMBUG): a text adventure by Graham
+Cluley (https://grahamcluley.com/), shareware until May 1997, when he placed
+it in the public domain (see HUMBUG.DOC). Its entry
 (pages/35-games/15-doors/doors/humbug.toml):
 
    name    = "Humbug"
@@ -68,3 +71,27 @@ A text adventure or other DOS program that uses the screen and keyboard
 With copy = true the first game makes drive_x/COPIES/U<account number>/HUMBUG
 for that member, and {dos_dir} points there. dosemu_console.conf has the
 settings for this mode.
+
+The example multiplayer door: Usurper
+-------------------------------------
+Usurper 0.20e comes with SimpleNet (drive_x/USURPER): a multiplayer fantasy
+door by Jakob Dangarden (JAS Software), released under the GNU General
+Public License, version 2 or later. COPYING is its licence; source/ holds
+its release archive, with the source inside (also at
+https://github.com/rickparrish/Usurper). It has violence, drugs and adult
+themes; its editor's configuration can turn the rough parts off.
+
+Its entry is pages/35-games/15-doors/doors/usurper.toml: a FOSSIL door that
+everyone shares (no copy), reading DOOR.SYS from X:\NODES\NODEn:
+
+   command = ["sh", "run_dos_door.sh", "{node}", "{dropdir}", "{dos_dir}", 'USURPER.EXE /PX:\NODES\NODE{node}']
+
+USURP.CTL is already set up for SimpleNet (BBSTYPE DOORSYS, XFOSSIL). Before
+anyone plays, make its data once, as the SimpleNet account: run its editor
+and choose RESET GAME (then CONFIGURATION, to look through its settings):
+
+   SN_CONSOLE=1 SN_DEBUG=1 sh run_dos_door.sh 1 /tmp USURPER EDITOR.EXE
+
+(type exitemu afterwards). That makes drive_x/USURPER/DATA, which holds the
+game: players, news, mail. It stays out of git. Usurper runs its daily
+maintenance itself when it's due.

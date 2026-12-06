@@ -8,9 +8,10 @@ action log with who did it and the reason.
     1 Who's online     kick (kick), ban (ban), stop new accounts from their
                        address (registration); addresses need ips.view
     2 Bans             the bans in force, with reasons (bans.view); unban (ban)
-    3 Accounts         look up a name: ban / unban (ban), clear their
-                       profile picture and text (profiles); owners also
-                       make moderators and give them permissions
+    3 Accounts         every account by name, or find one by part of its
+                       name: ban / unban (ban), clear their profile
+                       picture and text (profiles); owners also make
+                       moderators and give them permissions
     4 Pages            who may open each page (pages)
     5 Action log       (log.view)
     6 New accounts     close or open them, blocked addresses (registration)
@@ -33,6 +34,7 @@ import simplenet_social as social
 import simplenet_notify as notify
 
 BACK, TOGGLE, CLOSED = "\x00back", "\x00toggle", "\x00closed"   # special list entries
+FIND, ALL = "\x00find", "\x00all"
 
 GROUP_KEYS = {"g": "guest", "u": "user", "m": "moderator", "o": "owner"}
 REASON_MAX = 35
@@ -140,12 +142,12 @@ def key(ctx, key):
 
     if view == "main":
         if pick:
-            for k in ("account", "target", "pending", "report"):
+            for k in ("account", "target", "pending", "report", "find"):
                 st.pop(k, None)                # (each part starts fresh)
             return _go(ctx, pick)
         return show(ctx)
     if k == "x":                               # back
-        parent = {"person": "online", "ban": "bans", "perms": "account",
+        parent = {"person": "online", "ban": "bans", "perms": "account", "account": "accounts",
                   "page": "pages", "block": "registration", "report": "reports",
                   "closed": "reports"}.get(view, "main")
         if view == "account" and st.get("report"):
@@ -171,13 +173,13 @@ def cancel(ctx):
     st.pop("asking", None)
     st.pop("pending", None)
     if st.get("view") == "account" and not st.get("account"):
-        return _go(ctx, "main")                # (RUN/STOP at "Account name")
+        return _go(ctx, "accounts")            # (RUN/STOP at "Name, or part of it")
     show(ctx, "Stopped.")
 
 
 # The permission each screen needs (see PARTS and _may)
 NEEDS = {"online": None, "person": None, "bans": "bans.view", "ban": "bans.view",
-         "account": "accounts", "perms": "accounts", "pages": "pages", "page": "pages",
+         "accounts": "accounts", "account": "accounts", "perms": "accounts", "pages": "pages", "page": "pages",
          "log": "log.view", "registration": "registration", "block": "registration",
          "reports": "reports", "report": "reports", "closed": "reports"}
 
@@ -207,7 +209,7 @@ def show(ctx, note=None):
 # ---------------------------------------------------------------------------
 PARTS = [("online", "Who's online", None),
          ("bans", "Bans", "bans.view"),
-         ("account", "Accounts", "accounts"),
+         ("accounts", "Accounts", "accounts"),
          ("pages", "Pages", "pages"),
          ("log", "Action log", "log.view"),
          ("registration", "New accounts", "registration"),
@@ -421,15 +423,49 @@ def _answer_unban(ctx, reason):
 # ---------------------------------------------------------------------------
 # Accounts
 # ---------------------------------------------------------------------------
+def _accounts(ctx, note):
+    """Every account by name (or those whose names contain the part
+    searched for), with their group and last login."""
+    st = ctx.state
+    part = st.get("find", "")
+    found = admin.accounts(ctx.db, part)
+    banned = {b["user_id"] for b in admin.bans(ctx.db)}
+    rows = [(FIND, " Find a name..."), (ALL, " Show everyone")] if part else [(FIND, " Find a name...")]
+    rows.append(apps.GAP)
+    for a in found:
+        mark = "B" if a["id"] in banned else {"owner": "O", "moderator": "M"}.get(a["role"], " ")
+        last = admin.when(a["last_login"]) if a["last_login"] else "never"
+        rows.append((a["id"], f"{mark} {a['name'][:16]:<16} {last}" if ctx.width >= 32
+                     else f"{mark} {a['name']}"))      # (VIC-20: no room for the date)
+    if not found:
+        rows.append((None, "  No account has that in its name."))
+    head = (f"Accounts with \"{part[:12]}\": {len(found)}" if part
+            else f"Accounts: {len(found)}  O owner M mod B banned")
+    _rows(ctx, head, rows, "X back", note)
+
+
+def _accounts_key(ctx, k, pick):
+    st = ctx.state
+    if pick == FIND:
+        st["asking_title"] = "Accounts"
+        return _ask(ctx, "account-name", "Name, or part of it:", 16)
+    if pick == ALL:
+        st.pop("find", None)
+        apps.cursor_reset(ctx, "list:accounts")
+        return show(ctx)
+    if isinstance(pick, int):
+        acc = admin.account(ctx.db, uid=pick)
+        if acc is None:
+            return show(ctx, "That account has been removed.")
+        return _go(ctx, "account", account=acc)
+    show(ctx)
+
+
 def _account(ctx, note):
     st = ctx.state
     acc = st.get("account")
     if acc is None:
-        if not ctx.question:
-            st["asking_title"] = "Accounts"
-            st["asking"] = "account-name"
-            ctx.ask("Account name (RUN/STOP: back):", 16)
-        return ctx.show("Accounts" + (f"\n\n{note}" if note else ""))
+        return _go(ctx, "accounts", note)
     acc = admin.account(ctx.db, uid=acc["id"]) or acc      # (fresh)
     st["account"] = acc
     out = [f"{acc['name']} ({acc['role']})",
@@ -458,19 +494,23 @@ def _account_actions(ctx, acc, ban) -> list[str]:
             acts += ["D make user", "P permissions"]
     if not mine and ctx.can("profiles") and admin.outranks(ctx.role, acc["role"]):
         acts.append("C clear profile")
-    acts.append("A another")
+    if ctx.state.get("find"):                 # (Back returns to the search)
+        acts.append("A all accounts")
     return acts
 
 
 def _answer_account_name(ctx, name):
+    """Find: a whole name opens that account; part of one lists the
+    accounts that have it in their names."""
+    st = ctx.state
     if not name:
-        return _go(ctx, "main")
+        return _go(ctx, "accounts")
     acc = admin.account(ctx.db, name)
-    if acc is None:
-        ctx.state["asking"] = "account-name"
-        ctx.ask("Account name (RUN/STOP: back):", 16)
-        return ctx.show(f"Accounts\n\nNo account called {name[:16]}.")
-    _go(ctx, "account", account=acc)
+    if acc is not None:
+        return _go(ctx, "account", account=acc)
+    st["find"] = name
+    apps.cursor_reset(ctx, "list:accounts")
+    _go(ctx, "accounts")
 
 
 def _account_key(ctx, k, pick):
@@ -482,10 +522,12 @@ def _account_key(ctx, k, pick):
     acts = [a[0].lower() for a in _account_actions(ctx, acc, ban)]
     if k not in acts:
         return show(ctx)
-    if k == "a":
+    if k == "a" and st.get("find"):
         st.pop("account", None)
+        st.pop("find", None)
         apps.cursor_reset(ctx, "acts:account")
-        return show(ctx)
+        apps.cursor_reset(ctx, "list:accounts")
+        return _go(ctx, "accounts")
     if k == "b":
         st["pending"] = {"account": acc, "back": "account"}
         st["asking_title"] = f"Ban {acc['name']}"
@@ -755,13 +797,14 @@ def _answer_report_close(ctx, outcome):
 
 
 # ---------------------------------------------------------------------------
-LISTS = ("online", "bans", "perms", "pages", "registration", "reports", "closed")   # cursor lists
+LISTS = ("online", "bans", "accounts", "perms", "pages", "registration", "reports",
+         "closed")                             # cursor lists
 VIEWS = {"main": _main, "online": _online, "person": _person, "bans": _bans,
-         "ban": _ban, "account": _account, "perms": _perms, "pages": _pages,
+         "ban": _ban, "accounts": _accounts, "account": _account, "perms": _perms, "pages": _pages,
          "page": _page, "log": _log, "registration": _registration, "block": _block,
          "reports": _reports, "closed": _closed, "report": _report}
 KEYS = {"online": _online_key, "person": _person_key, "bans": _bans_key, "ban": _ban_key,
-        "account": _account_key, "perms": _perms_key, "pages": _pages_key,
+        "accounts": _accounts_key, "account": _account_key, "perms": _perms_key, "pages": _pages_key,
         "page": _page_key, "log": _log_key, "registration": _registration_key,
         "block": _block_key, "reports": _reports_key, "closed": _closed_key,
         "report": _report_key}

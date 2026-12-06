@@ -1,0 +1,13 @@
+# Usurper 0.20e by Jakob Dangarden (GPL version 2 or later): a multiplayer DOS
+# door, run under DOSEMU2 with its FOSSIL driver. Everyone shares one game. It
+# comes with SimpleNet, in doors/dos/drive_x/USURPER (source and licence in its
+# source folder; see doors/dos/README.txt for setting it up). The source is
+# also at https://github.com/rickparrish/Usurper
+name = "Usurper"
+genre = "RPG"
+about = "Fight, party and scheme your way to the throne of a fantasy town, with the other players. Violence, drugs and adult themes."
+type = "dos"
+mode = "half"
+dos_dir = "USURPER"
+folder = "doors/dos"
+command = ["sh", "run_dos_door.sh", "{node}", "{dropdir}", "{dos_dir}", 'USURPER.EXE /PX:\NODES\NODE{node}']

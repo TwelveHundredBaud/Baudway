@@ -499,8 +499,9 @@ letter shown next to an action works too, and X goes back.
   (disconnect, with a reason they see), ban, or stop new accounts from
   their address.
 - **Bans:** bans in force, with who, when, until and why. Unban.
-- **Accounts:** look up a name; ban or unban; clear their profile (**C**:
-  the picture, "about" and "where", for those with `profiles`). Owners also
+- **Accounts:** every account by name (owners, moderators and banned
+  accounts marked), or **Find a name** with part of one; open one to ban or
+  unban it or clear its profile (**C**: the picture, "about" and "where", for those with `profiles`). Owners also
   make users moderators (and back) and give or take each moderator's
   permissions.
 - **Pages:** who may open each page; this wins over `page.toml` until set
@@ -861,9 +862,28 @@ DOSEMU2's FOSSIL driver sits on it. Put the doors in `doors/dos/drive_x`
 doors (a text adventure like Humbug) run too: `console = true` starts
 DOSEMU2 in its terminal mode, which turns the program's screen into text
 with colours and the keys back into keypresses (no COM port, FOSSIL or
-dropfile). DoorMUD runs this way (`RUNMUD.BAT -n {node} -d
-X:\NODES\NODE{node}`); the paths that differ between DOSEMU2 versions are at
-the top of the launcher.
+dropfile). The paths that differ between DOSEMU2 versions are at the top of
+the launcher.
+
+**Humbug comes with SimpleNet** as the example of an ordinary DOS program
+run as a door: `doors/dos/drive_x/HUMBUG`, with its entry in
+`pages/35-games/15-doors/doors/humbug.toml` (`console = true`, and
+`copy = true` so each member's saved games are their own). It's a text
+adventure by [Graham Cluley](https://grahamcluley.com/), who placed it in
+the public domain in 1997. With DOSEMU2 installed it's ready to play.
+
+**Usurper comes with SimpleNet** too, as the example of a real multiplayer
+DOS door: `doors/dos/drive_x/USURPER`, with its entry in
+`pages/35-games/15-doors/doors/usurper.toml` (a FOSSIL door; everyone shares
+one game, so no `copy`). It's by Jakob Dangarden, released under the GPL
+(version 2 or later): its licence and its release archive with the source
+are in that folder, and the source is also at
+[github.com/rickparrish/Usurper](https://github.com/rickparrish/Usurper).
+Before the first game, create its data (once): run its editor, EDITOR.EXE,
+and choose RESET GAME (see `doors/dos/README.txt`). Its `USURP.CTL` is
+already set up for SimpleNet (DOOR.SYS and the FOSSIL), and it runs its own
+daily maintenance. It has violence, drugs and adult themes; the editor's
+configuration can turn the rough parts off.
 
 ### Files
 

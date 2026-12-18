@@ -1,4 +1,4 @@
-// wide80.asm - an 80 x 25 screen for door games (SimpleNet module)
+// wide80.asm - an 80 x 25 screen for door games (Baudway module)
 //
 // The Doors page (pages/35-games/15-doors) loads this when a member turns the wide
 // screen on for an 80-column door. It shows a hires bitmap with a 4x8 font:
@@ -16,7 +16,7 @@
 // page (no full-screen picture). Build:
 //   java -jar KickAss.jar wide80.asm      -> wide80.prg, copy to pages/35-games/15-doors
 //   (font.asm is made by font4x8.py)
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 
 .label BITMAP   = $6000
 .label MATRIX   = $5c00         // colours: high nybble = pixels, low = background

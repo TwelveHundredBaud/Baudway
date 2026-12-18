@@ -1,6 +1,6 @@
 title = "Chat"
 access = "user"        # who may open it: guest, user, moderator or owner (and up)
-type = "app"           # runs app.py in this folder (the engine: simplenet_chat.py)
+type = "app"           # runs app.py in this folder (the engine: station_chat.py)
 fullscreen = true      # the chat gets the whole screen (<- brings the menu back)
 background_image = "none"
 

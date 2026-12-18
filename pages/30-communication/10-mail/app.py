@@ -5,7 +5,7 @@ the MariaDB table `mail` (made automatically the first time), addressed by
 account number, so a name that is removed and later registered again by
 someone else doesn't get the old letters. Someone reading their mail when a
 letter arrives sees it straight away (ctx.wake); anyone else who is online
-gets a notice (the badge, see simplenet_notify.py), and logging in adds a
+gets a notice (the badge, see station_notify.py), and logging in adds a
 notice for unread letters. Opening this page clears the mail notices. Settings are in config.toml in this folder.
 
 Keys (also in help.txt):
@@ -20,11 +20,11 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-import simplenet_admin as admin
-import simplenet_apps as apps
-import simplenet_notify as notify
-import simplenet_social as social
-import simplenet_text as rich
+import station_admin as admin
+import station_apps as apps
+import station_notify as notify
+import station_social as social
+import station_text as rich
 
 CREATE_TABLE = """
 CREATE TABLE IF NOT EXISTS mail (
@@ -129,7 +129,7 @@ def enter(ctx):
 
 
 def notices_at_login(db, user_id, name):
-    """simplenet_notify.py: a notice for letters not read yet."""
+    """station_notify.py: a notice for letters not read yet."""
     with db.cursor() as cur:
         cur.execute("SHOW TABLES LIKE 'mail'")
         if not cur.fetchone():

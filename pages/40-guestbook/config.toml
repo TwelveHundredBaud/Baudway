@@ -1,4 +1,4 @@
 # Guestbook settings (read by app.py)
-heading = "The SimpleNet Guestbook"
+heading = "The Baudway Guestbook"
 show_entries = 30             # newest entries shown
 signed_sound = "click.sfx"    # played after signing (this folder or pages/_shared)

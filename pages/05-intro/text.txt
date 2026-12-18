@@ -1,4 +1,4 @@
-       Welcome to SimpleNet!
+        Welcome to Baudway!
 
 A little corner of the net for the
 Commodore 64.

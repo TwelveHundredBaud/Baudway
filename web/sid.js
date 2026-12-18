@@ -1,4 +1,4 @@
-// SimpleNet web client: sound. An AudioWorklet with a 6502 CPU and a SID chip,
+// Commuter for the web: sound. An AudioWorklet with a 6502 CPU and a SID chip,
 // so the server's sound effects ('X', and game sounds) and SID tunes ('M')
 // play as on the C64. Like the C64 client's interrupt: at the tune's timer
 // rate (60 times a second without one) it calls the tune's play routine, then

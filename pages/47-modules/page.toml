@@ -1,0 +1,17 @@
+title = "Modules"
+type = "app"           # runs app.py: the modules this site uses, and the switch
+access = "guest"       # anyone may look (and turn modules off for their visit)
+fullscreen = true      # the whole screen, for the descriptions (<- brings the menu back)
+background_image = "none"
+
+[box]                  # (menu mode)
+
+[fullscreen_box]
+x = 0
+y = 0
+w = 40
+h = 25
+style = "lines"
+frame = "light_blue"
+text = "white"
+dividers = [1]         # a line under the heading (row 0), joined to the frame

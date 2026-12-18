@@ -1,7 +1,7 @@
 """Admin: moderators and owners look after the site from a C64.
 
 Only moderators and owners see this page (access = "moderator" in page.toml).
-Each part needs a permission (see simplenet_admin.py); owners have them all,
+Each part needs a permission (see station_admin.py); owners have them all,
 moderators the ones owners gave them. Everything done here goes into the
 action log with who did it and the reason.
 
@@ -24,14 +24,14 @@ like the menu (in menu mode the entries are numbered: 1-9). The letter
 keys shown in brackets work too, and X goes back.
 
 Owners themselves are made on the server machine:
-    python3 simplenet_admin.py role NAME owner
+    python3 station_admin.py role NAME owner
 """
 from pathlib import Path
 
-import simplenet_admin as admin
-import simplenet_apps as apps
-import simplenet_social as social
-import simplenet_notify as notify
+import station_admin as admin
+import station_apps as apps
+import station_social as social
+import station_notify as notify
 
 BACK, TOGGLE, CLOSED = "\x00back", "\x00toggle", "\x00closed"   # special list entries
 FIND, ALL = "\x00find", "\x00all"
@@ -100,7 +100,7 @@ def enter(ctx):
 
 
 def notices_at_login(db, user_id, name):
-    """simplenet_notify.py: staff who may see reports hear about open ones."""
+    """station_notify.py: staff who may see reports hear about open ones."""
     acc = admin.account(db, uid=user_id)
     if acc is None or acc["role"] not in ("moderator", "owner"):
         return

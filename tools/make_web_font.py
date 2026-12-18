@@ -2,7 +2,7 @@
 Makes web/font.js: the character sets the web client draws with.
 
 The 80-column screen's 4x8 font comes from modules/wide80/font4x8.py.
-SimpleNet's own 8x8 font in the C64's style (upper and lower case, like the
+Baudway's own 8x8 font in the C64's style (upper and lower case, like the
 C64 client uses), drawn here from scratch rather than copied from the C64's
 character ROM. Screen codes 0-127 are the characters below; 128-255 are the
 same reversed. Edit a glyph and run:
@@ -203,7 +203,7 @@ def main():
                    for c in range(128) for r in f48.G[c])
     out = root / "web" / "font.js"
     out.parent.mkdir(exist_ok=True)
-    out.write_text("// Made by tools/make_web_font.py: SimpleNet's own 8x8 font, screen codes\n"
+    out.write_text("// Made by tools/make_web_font.py: Baudway's own 8x8 font, screen codes\n"
                    "// 0-255 (upper/lower case set; 128-255 reversed), and the 80-column\n"
                    "// screen's 4x8 font (from modules/wide80/font4x8.py, pixels in the high\n"
                    "// nybble). Edit the scripts, not this.\n"

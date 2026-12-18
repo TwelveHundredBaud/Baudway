@@ -1,4 +1,4 @@
-# SimpleNet site settings
+# Baudway site settings
 #
 # Colours: black, white, red, cyan, purple, green, blue, yellow, orange, brown,
 #          light_red, dark_grey, grey, light_green, light_blue, light_grey
@@ -25,6 +25,7 @@ websocket_port = 0         # e.g. 6401: also take the web client's WebSocket
 background = "black"
 border = "dark_grey"
 # background_image = "space.png"   # 320x200 PNG in pages/_shared, for pages without their own
+# picture_loading = "Image loading..."   # the page's text while its full-screen picture arrives
 
 [box]                      # where page text is shown
 x = 1
@@ -64,7 +65,7 @@ highlight = "yellow"
 
 [text]
 # Coloured text: the £ codes (£1-£8, shift+£1-8 colours, £9/£0 reverse; see
-# simplenet_text.py) show in colour when this module runs on the visitor's
+# station_text.py) show in colour when this module runs on the visitor's
 # C64, on every page that has no module of its own. To use it, build
 # modules/colortext into pages/_shared/modules and put its name here, e.g.
 #   color_module = "colortext.prg"
@@ -73,6 +74,22 @@ highlight = "yellow"
 # (reverse works everywhere).
 color_module = ""
 color_about = "It shows the coloured text on this site."   # (shown when the C64 asks "Allow?")
+
+[modules]
+# The client asks once a visit whether to run modules (small programs some
+# pages send: coloured text, the boards' editor, sounds); these lines go
+# under its question. The Modules page (pages/47-modules) lists them.
+# about = "They do things like coloured text, the boards' editor and sounds. For the details, read the Modules page in the menu: it can also turn them off again."
+
+[saver]
+# The screen saver: after this many minutes with no key, a logo bounces
+# round a black screen (a module: only for visitors who allowed
+# them; the web client shows the same logo). Members choose their own time
+# and saver on their profile; this is for guests and members who haven't.
+# 0: off.
+minutes = 5
+default = "baudway"        # the saver for them: a folder in pages/_shared/savers
+                           # (each has a saver.toml; members pick theirs too)
 
 [background]
 # Apps a member can keep running after leaving their page (a pet that sends a

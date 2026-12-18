@@ -1,0 +1,8 @@
+# A screen saver (see station_saver.py): members pick one on their profile.
+title = "Baudway logo"
+about = "The Baudway logo bouncing round the screen, a new colour each time it hits an edge."
+author = "Baudway"
+logo = "logo.png"          # any PNG in this folder: made into up to 8 sprites
+colours = "edge"           # a new colour at each edge, or "moving": all the time
+# module = "mysaver.prg"   # your own saver module (default: saver.prg, the bouncing logo)
+# vic20 = "myvicsaver.prg"   # the VIC-20's (default: saver_vic20.prg, the logo as characters)

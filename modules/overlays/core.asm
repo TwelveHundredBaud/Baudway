@@ -18,7 +18,7 @@
 //     java -jar KickAss.jar overlay1.asm -o ../../pages/48-examples/49-overlays/overlay1.prg
 //     java -jar KickAss.jar overlay2.asm -o ../../pages/48-examples/49-overlays/overlay2.prg
 
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 #import "overlay.asm"
 
 * = AREA_HIGH

@@ -1,8 +1,8 @@
 @echo off
-rem Builds every SimpleNet client for a release, into the release folder:
+rem Builds Baudway Commuter (every client) for a release, into the release folder:
 rem   C64:    modem at $DE00 (SwiftLink-style, and VICE), $DF00, $DF80
-rem   VIC-20: modem at $9800 (I/O 2) and $9C00 (I/O 3)
-rem plus simplenet-c64.d64 and simplenet-vic20.d64 holding them, and a readme.
+rem   VIC-20: modem at $9800 (I/O 2) and $9C00 (I/O 3), 22 and 40 columns
+rem plus commuter-c64.d64 and commuter-vic20.d64 holding them, and a readme.
 rem
 rem Run it from anywhere:  tools\build_clients.bat
 rem Needs Java, KickAssembler, and c1541 (it comes with VICE) for the disks.
@@ -31,26 +31,30 @@ if not exist "%KICKASS%" (
     exit /b 1
 )
 if not exist "%OUT%" mkdir "%OUT%"
-del /q "%OUT%\simplenet-*.prg" "%OUT%\simplenet-*.d64" 2>nul
+del /q "%OUT%\commuter-*.prg" "%OUT%\commuter-*.d64" "%OUT%\simplenet-*.prg" "%OUT%\simplenet-*.d64" 2>nul
 
 echo Building the clients for %SERVER% ...
-call :build simplenet-c64-de00.prg   simplenet_client.asm  "-define ACIA_DE00" || exit /b 1
-call :build simplenet-c64-df00.prg   simplenet_client.asm  "-define ACIA_DF00" || exit /b 1
-call :build simplenet-c64-df80.prg   simplenet_client.asm  ""                  || exit /b 1
-call :build simplenet-vic20-9800.prg simplenet_vic20.asm   ""                  || exit /b 1
-call :build simplenet-vic20-9c00.prg simplenet_vic20.asm   "-define ACIA_9C00" || exit /b 1
+call :build commuter-c64-de00.prg   commuter_c64.asm  "-define ACIA_DE00" || exit /b 1
+call :build commuter-c64-df00.prg   commuter_c64.asm  "-define ACIA_DF00" || exit /b 1
+call :build commuter-c64-df80.prg   commuter_c64.asm  ""                  || exit /b 1
+call :build commuter-vic20-9800.prg commuter_vic20.asm   ""                  || exit /b 1
+call :build commuter-vic20-9c00.prg commuter_vic20.asm   "-define ACIA_9C00" || exit /b 1
+call :build commuter-vic40-9800.prg commuter_vic40.asm   ""                  || exit /b 1
+call :build commuter-vic40-9c00.prg commuter_vic40.asm   "-define ACIA_9C00" || exit /b 1
 
 copy /y "%SRC%\release_readme.txt" "%OUT%\README.txt" >nul
 
 echo Making the disk images ...
-"%C1541%" -format "simplenet c64,sn" d64 "%OUT%\simplenet-c64.d64" ^
-    -write "%OUT%\simplenet-c64-de00.prg" "simplenet de00" ^
-    -write "%OUT%\simplenet-c64-df00.prg" "simplenet df00" ^
-    -write "%OUT%\simplenet-c64-df80.prg" "simplenet df80" >nul
+"%C1541%" -format "commuter c64,bw" d64 "%OUT%\commuter-c64.d64" ^
+    -write "%OUT%\commuter-c64-de00.prg" "commuter de00" ^
+    -write "%OUT%\commuter-c64-df00.prg" "commuter df00" ^
+    -write "%OUT%\commuter-c64-df80.prg" "commuter df80" >nul
 if errorlevel 1 goto nodisk
-"%C1541%" -format "simplenet vic20,sn" d64 "%OUT%\simplenet-vic20.d64" ^
-    -write "%OUT%\simplenet-vic20-9800.prg" "simplenet 9800" ^
-    -write "%OUT%\simplenet-vic20-9c00.prg" "simplenet 9c00" >nul
+"%C1541%" -format "commuter vic20,bw" d64 "%OUT%\commuter-vic20.d64" ^
+    -write "%OUT%\commuter-vic20-9800.prg" "commuter 9800" ^
+    -write "%OUT%\commuter-vic20-9c00.prg" "commuter 9c00" ^
+    -write "%OUT%\commuter-vic40-9800.prg" "commuter40 9800" ^
+    -write "%OUT%\commuter-vic40-9c00.prg" "commuter40 9c00" >nul
 if errorlevel 1 goto nodisk
 
 echo.

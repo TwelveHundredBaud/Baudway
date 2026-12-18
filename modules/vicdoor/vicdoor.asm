@@ -1,4 +1,4 @@
-// vicdoor.asm - a text window for door games on the VIC-20 (SimpleNet module)
+// vicdoor.asm - a text window for door games on the VIC-20 (Baudway module)
 //
 // The Doors page (pages/35-games/15-doors) sends this to VIC-20 visitors. It keeps a
 // copy of a 22-column window at the top of the screen and draws what the
@@ -15,7 +15,7 @@
 //   6 scroll dir top bottom   rows top..bottom move up (dir 0) or down (1)
 //                    one row; the row that comes in is blank
 // Build:  java -jar KickAss.jar vicdoor.asm -o ../../pages/49-doors/vicdoor.prg
-#import "../simplenet_module_vic20.asm"
+#import "../station_module_vic20.asm"
 
 .label TEXT     = $2b00         // copy: 22 x 22 screen codes (page aligned)
 .label COLRS    = $2d00         // copy: their colours (TEXT + $200)

@@ -18,7 +18,7 @@ last week's winners and everyone goes back to 100. Blackjack pays 3:2
 (rounded down), the dealer stands on 17. Tokens, winnings and the winners
 are kept in MariaDB; tables live in the server's memory.
 
-The table's chat is a game room of the chat engine (simplenet_chat.py): the
+The table's chat is a game room of the chat engine (station_chat.py): the
 player who opened the table moderates it, and so do staff with chat.mod.
 Kicking someone from the chat also takes them off the table.
 Settings are in config.toml.
@@ -29,11 +29,11 @@ import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-import simplenet_admin as admin
-import simplenet_apps as apps
-import simplenet_chat as chat
-import simplenet_notify as notify
-import simplenet_social as social
+import station_admin as admin
+import station_apps as apps
+import station_chat as chat
+import station_notify as notify
+import station_social as social
 
 PAGE = admin.page_key(Path(__file__).parent)
 WAKE_ON_NOTICE = True        # (a notice: the message box mentions it)
@@ -541,7 +541,7 @@ def _start_ticker():
 
 # ---------------------------------------------------------------------------
 # The reload hook: app.py edited while the server runs. The open tables
-# carry on instead of vanishing (simplenet_apps.load_app).
+# carry on instead of vanishing (station_apps.load_app).
 # ---------------------------------------------------------------------------
 def retire():
     """This version is being replaced: its timer thread stops."""

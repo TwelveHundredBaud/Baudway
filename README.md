@@ -1,10 +1,18 @@
-# SimpleNet
+# Baudway
 
 **A graphical online network for the Commodore 64.** A browser for the C64
 (and a text-only one for the VIC-20), a protocol, and a Python server for
 hosting your own site with pages, apps, games and mail.
 
-The C64 dials a SimpleNet server over its modem and shows pages made for its
+- **Baudway Station** (Station) is the server software: `station_server.py`
+  and the `station_*.py` files next to it. Every server running it is a
+  station on the Baudway.
+- **Baudway Commuter** (Commuter) is the client: for the C64, the VIC-20
+  and the web.
+
+(Baudway was called SimpleNet until December 2026.)
+
+The C64 dials a Baudway server over its modem and shows pages made for its
 screen: framed text, menus, character-art backgrounds, sprites, full-screen
 pictures, SID music and sound effects. Pages can also be programs that run
 on the server (a guestbook, mail between members, a chat room, blackjack, door games),
@@ -62,7 +70,7 @@ and the C64's memory stays free for graphics.
 ## Getting started
 
 ```
-python3 simplenet_server.py                       # start the server (port 6400)
+python3 station_server.py                       # start the server (port 6400)
 ```
 
 Get the clients from the GitHub Releases page (a `.prg` for each modem
@@ -70,7 +78,7 @@ address, and `.d64` disk images), or build one yourself:
 
 ```
 cd client
-java -jar KickAss.jar simplenet_client.asm
+java -jar KickAss.jar commuter_c64.asm
 ```
 
 Load and run it on the C64 and connect to the server's `address:port`.
@@ -98,7 +106,7 @@ built into the released clients, so you can just press RETURN on the
 ## About the example content
 
 The example pages' pictures, sprites, music and sounds were made for
-SimpleNet. The sample player's sounds can be rebuilt from scratch with
+Baudway. The sample player's sounds can be rebuilt from scratch with
 `python3 tools/make_samples.py`.
 
 **Humbug**, the example DOS game on the Doors page (in

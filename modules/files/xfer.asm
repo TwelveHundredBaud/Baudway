@@ -1,12 +1,12 @@
 // xfer.asm - shared by the Files page's modules (download, diskwrite, upload)
 //
 // Don't build this file by itself: download.asm, diskwrite.asm and
-// upload.asm each #import it (after simplenet_module.asm, which defines ZP
+// upload.asm each #import it (after station_module.asm, which defines ZP
 // and the rest). Build those three into pages/36-files.
 //
 // While a module moves a file it owns the modem: the client's NMI handler
 // is swapped for a bare rti (NMI_ON) and the ACIA is polled here. The C64
-// always asks and the server answers (simplenet_transfer.py), so nothing
+// always asks and the server answers (station_transfer.py), so nothing
 // arrives while the disk drive is busy.
 //
 // A frame, both ways: SOH ($01), type, length (2 bytes), payload, check

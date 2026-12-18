@@ -1,4 +1,4 @@
-# Tops (C: the clothes colour) (simplenet_pictures.py): rows 0-20, 12 wide. . = nothing, S skin,
+# Tops (C: the clothes colour) (station_pictures.py): rows 0-20, 12 wide. . = nothing, S skin,
 # H hair colour, C clothes colour, B dark, W light. Parts are drawn in this
 # order of the groups in settings.toml (later ones go over earlier ones).
 

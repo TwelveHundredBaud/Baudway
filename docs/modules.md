@@ -7,28 +7,55 @@ by itself, without making the client bigger. The first module is the sample
 player (`modules/sampleplayer/`).
 
 Modules are written in KickAssembler, each in its own folder under
-`modules/`. Everything a module needs is in `modules/simplenet_module.asm`;
+`modules/`. Everything a module needs is in `modules/station_module.asm`;
 start by copying `modules/template/`.
 
 ## The life of a module
 
-1. A page's `page.toml` names the module (see [Making pages](pages.md#modules-on-a-page)).
-2. The server checks the module (header, size, memory area) and that the page
-   leaves its memory area free, then sends it with the page, followed by any
-   data for it. The client stores it, checking it lies inside one area.
-3. After the whole reply has arrived and the page is drawn, the client asks
-   the visitor once per visit: "Allow it for this visit? (Y/N)", with the
-   page's `about` line for the module under the question (sent in the `A`
-   message). The answer goes back to the server.
-4. On Y the client calls the module's **init**. From then on: **frame** every
-   frame, **key** for key presses, **data** when the server sends data,
-   **redraw** whenever the client has drawn the page again.
+1. **The question.** Once a visit the client asks the visitor: "This site may
+   run programs (modules) on your C64. Allow modules for this visit? (Y/N)",
+   with a few lines from the server under it (site.toml `[modules] about`).
+   It asks as the visit starts: after the first page is drawn, or, with an
+   intro (site.toml `[intro]`), after its last screen. The question and the
+   answer belong to the client: the server can ask for the question, but
+   only the visitor's Y lets a module run. The answer goes back to the
+   server (`ALLOW Y` / `ALLOW N`).
+2. A page's `page.toml` names the module (see [Making pages](pages.md#modules-on-a-page)),
+   or its app sends one (`ctx.load_module`).
+3. After a Y, the server checks the module (header, size, memory area) and
+   that the page leaves its memory area free, then sends it with the page,
+   followed by any data for it. (The page the visitor was on when they said
+   Y gets its module straight away.) The client stores it, checking it lies
+   inside one area.
+4. After the whole reply has arrived and the page is drawn, the client calls
+   the module's **init**. From then on: **frame** every frame, **key** for
+   key presses, **data** when the server sends data, **redraw** whenever the
+   client has drawn the page again.
 5. The module is stopped (its **stop** is called) when the server removes it
    (the visitor left the page and it isn't kept), when a message would
-   overwrite its memory, when another module arrives, or when the visitor
-   hangs up.
+   overwrite its memory, when another module arrives, when modules are
+   turned off, or when the visitor hangs up.
 
-On N nothing runs and the server sends no more modules until the next visit.
+On N nothing runs and the server sends no modules: pages work without their
+modules (the boards take posts a line at a time, text shows in one colour,
+games are played as text).
+
+**The Modules page** (`pages/47-modules`) lists every module the site's
+pages use: what it does, who made it and which pages use it (from each
+page's `[module]` `about` and `author`, and `pages/_shared/modules/modules.toml`
+for shared ones). Its switch (M) turns modules off for the rest of the visit,
+or asks to turn them back on. The rule: **the server may turn modules off**
+(the client forgets the visitor's Y and stops the running module), but
+**turning them back on always brings up the client's own question again**;
+only a Y turns them on.
+
+Not done yet: remembering the answer from one call to the next. If that
+ever comes, the client must keep it (fingerprints of the modules the visitor
+approved, on the client's own disk), never the server.
+
+A client older than the V2 clients (its `HELLO` doesn't say `V2`)
+asks when the first module arrives instead, with the page's `about` line
+for that module, as it always did.
 
 ## Building and using a module
 
@@ -37,7 +64,7 @@ rename `template.asm` to `mymodule.asm`. Its first line of code imports the
 shared definitions one folder up:
 
 ```
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 ```
 
 Build it straight into `pages/_shared/modules` (or a page folder) with `-o`:
@@ -87,8 +114,10 @@ end of the area. (One that needs more than one area comes in parts: see
   client stops the module first.
 - A module in the background area takes priority over the background
   picture: its page is shown without one, and the next page sends its
-  picture again. (If the visitor answers N to "Allow?", that page stays
-  without a picture until they move on.)
+  picture again.
+- The screen saver (`modules/saver`) is a module in the vic area: when it's
+  due, it replaces the colour module (which comes back afterwards), but
+  never a page's own module.
 
 ## Modules in parts
 
@@ -104,7 +133,7 @@ KickAssembler writes the files from one source with segments, so labels in
 one part can be used in the others:
 
 ```
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 
 .segmentdef Code [start=AREA_HIGH]
 .segmentdef Gfx  [start=AREA_VIC]
@@ -201,9 +230,19 @@ The data area is where the server may put the page's data for the module:
 - The text screen is at `SCREEN` ($4400), colours at `COLOR_RAM` ($D800), the
   font at `CHARSET` ($4800). The client redraws the page often; draw again in
   `redraw`.
-- **While `MOD_COVERED` is nonzero, don't draw.** The help screen, a picture
-  or the "Allow?" question is showing, and colour RAM belongs to the picture
-  then.
+- **Reading the font:** a page's background picture is stored in the
+  character codes its text doesn't use, the reversed letters (128 and up)
+  included, so on such a page `CHARSET` has bits of the picture in it. A
+  module that copies glyphs from `CHARSET` (to draw its own screen, as
+  Greedy does) wants `clean_font = true` under the page's `[module]`: the
+  server then never gives that page a background picture (and logs why).
+- **A screen of your own:** a module that draws the whole screen itself
+  (a bitmap, like `wide80`) can hide the client's text box: `style =
+  "hidden"` in the page's `[fullscreen_box]`, or `ctx.box(hidden=True)` from
+  its app. The client then draws no box and no text at all.
+- **While `MOD_COVERED` is nonzero, don't draw.** The help screen, a picture,
+  or the "Allow?" question is showing, and colour RAM
+  belongs to the picture then.
 - Page music plays from the interrupt and sets the SID volume every frame. A
   module that makes sound itself wants `music = "none"` on its page.
 
@@ -211,7 +250,7 @@ The data area is where the server may put the page's data for the module:
 
 The client can be built for the modem at $DF80, $DF00 or $DE00 (a `-define`
 on the KickAssembler command line, see [Running a server](hosting.md)), and it
-keeps the address at `MOD_ACIA` ($3FEA, 2 bytes; services version 2). Most
+keeps the address at `MOD_ACIA` ($3FEA, 2 bytes; services version 2 and up). Most
 modules never read the modem: `ACIA_DRAIN` moves its bytes for them. A module
 with its own NMI handler that does (like the sample player) labels those
 reads and copies the address into them in `init`, about 4 bytes each:
@@ -245,10 +284,20 @@ $3000 block.
 | `SFX` | $3FFA | A/X = a sound effect in the client's format (frames of: n, then n x (SID register, value); $FF ends), played from the interrupt. |
 | `REDRAW` | $3FFD | Redraw the page (frames, menu, text). Doesn't call your `redraw`. |
 | `MOD_COVERED` | $3FEC | (a byte) nonzero while the page is covered |
-| `MOD_VERSION` | $3FED | (a byte) the services version, 2 |
+| `MOD_VERSION` | $3FED | (a byte) the services version, 3 |
 | `MOD_ACIA` | $3FEA | (2 bytes) the modem's address: `ACIA_DATA` there, `ACIA_STATUS` one above (version 2) |
+| `MOD_TEXTCOL` | $3FE9 | (a byte, version 3) a module that colours **all** the page text sets it nonzero in `init` and 0 in `stop`: see below |
 
-`simplenet_module.asm` also names the page layout (`L_BX`, `L_BY`, `L_BW`,
+**`MOD_TEXTCOL`** (version 3): a module that paints every cell of the text
+box itself (the box's text colour, then its own colours on top) sets this.
+The client then draws the text in the background colour and calls the
+module's `redraw` right after every draw of the text (paging too), so
+coloured text never shows in the plain text colour first. The colour module
+does this; leave rows with a line across the box (`L_BDIV1`, `L_BDIV2`)
+alone, they're in the frame's colour. Check `MOD_VERSION` first: an older
+client has no such byte.
+
+`station_module.asm` also names the page layout (`L_BX`, `L_BY`, `L_BW`,
 `L_BH`, `L_MW` ... at $C100, read only), `PAL_FLAG`, the key codes, and the
 addresses below.
 
@@ -328,11 +377,13 @@ screen back in `stop`.
 
 ## The colour module
 
-`modules/colortext/colortext.asm` (96 bytes, low area) colours the page text.
+`modules/colortext/colortext.asm` (about 190 bytes, low area) colours the page text.
 The server sends a list of runs into its data area with each new text (a
 count, then 4 bytes per run: screen offset 0-999, length, colour), and the
 module paints colour RAM in `init`, `data` and `redraw`, unless `MOD_COVERED`
-is set. See "Coloured text" in [Running a server](hosting.md#coloured-text).
+is set. With a version 3 client it paints the whole box (the text colour,
+then the runs) and sets `MOD_TEXTCOL`, so the colours are there as soon as
+the text is. See "Coloured text" in [Running a server](hosting.md#coloured-text).
 It is a good example of a module that only uses the data and redraw hooks.
 
 ## The boards editor
@@ -366,12 +417,12 @@ the visitor said no to "Allow?") posts are typed a line at a time.
 ## VIC-20 modules
 
 The VIC-20 client runs modules too: header `SNV1`, the definitions in
-`modules/simplenet_module_vic20.asm`, areas main ($2800-$2FFF, always),
+`modules/station_module_vic20.asm`, areas main ($2800-$2FFF, always),
 blk3, blk5 and low (when fitted). See [vic20.md](vic20.md#modules).
 `modules/vicdoor/vicdoor.asm` (about 630 bytes, main) is the Doors page's
 window for the VIC-20: runs of characters, scrolling and a copy to redraw
 from (commands 1 show rows, 2 off, 3 clear colour, 4 run y x n colour codes,
-5 cursor x y, 6 scroll dir top bottom; `VicView` in simplenet_doors.py
+5 cursor x y, 6 scroll dir top bottom; `VicView` in station_doors.py
 writes them). Build it into `pages/_shared/modules` (or the Doors page's
 folder):
 
@@ -405,14 +456,14 @@ java -jar KickAss.jar wide80.asm -o ../../pages/_shared/modules/wide80.prg
   characters share them. The server picks (a space takes its neighbour's).
 - **The font** is made by `font4x8.py` (`python3 font4x8.py > font.asm`):
   codes 32-126 are ASCII, 0-31 and 127 lines, blocks, arrows and card suits
-  (`WIDE_GRAPHICS` in simplenet_doors.py maps Unicode to them); bit 7
+  (`WIDE_GRAPHICS` in station_doors.py maps Unicode to them); bit 7
   reverses a character.
 - **Commands** in the data area (one block per reply, from offset 0, ended
   by 0): 1 show (redrawn from its own copy), 2 off, 3 clear (colour), 4 run
   (y, x, n, n codes, then a colour for each pair of columns it touches), 5
   cursor (x, y; x = 255 none), 6 line (row 0 or 24, 80 codes, 40 colours:
   scrollback), 7 fill (y, x, n, code, colour). `WideView` in
-  simplenet_doors.py writes them.
+  station_doors.py writes them.
 - **Scrollback:** F5, then CRSR up/down. The module scrolls the bitmap
   itself (about 0.15 seconds a line) and asks for the line coming into view
   with `REQUEST`: `MOD SB n row` (history line n, 1 the newest; the app

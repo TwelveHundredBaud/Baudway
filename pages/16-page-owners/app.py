@@ -16,10 +16,10 @@ import time
 import tomllib
 from pathlib import Path
 
-import simplenet_admin as admin
-import simplenet_apps as apps
-import simplenet_notify as notify
-import simplenet_social as social
+import station_admin as admin
+import station_apps as apps
+import station_notify as notify
+import station_social as social
 
 FOLDER = Path(__file__).parent
 PAGE = admin.page_key(FOLDER)

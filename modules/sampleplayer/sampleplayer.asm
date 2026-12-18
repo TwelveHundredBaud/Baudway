@@ -1,4 +1,4 @@
-// sampleplayer.asm - SimpleNet module: plays sampled sounds (KickAssembler)
+// sampleplayer.asm - Baudway module: plays sampled sounds (KickAssembler)
 //
 //     cd modules/sampleplayer
 //     java -jar KickAss.jar sampleplayer.asm -o ../../pages/_shared/modules/sampleplayer.prg
@@ -39,12 +39,12 @@
 // The bank can use the rest of the picture area, about 9.5 KB: almost
 // 4 seconds of sound at 5000 per second (2 samples per byte).
 //
-// Sample bank (built by the server, see simplenet_modules.py):
+// Sample bank (built by the server, see station_modules.py):
 //   +0 count, +1 meter x, +2 meter y, +3 meter on (0/1), +4 meter colour,
 //   then per sample: start (2), end (2), CIA timer value (2), then the data:
 //   two samples per byte, high nibble first.
 
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 
 * = AREA_PICTURE                // $5800: pages with a full-screen picture can't have it
 

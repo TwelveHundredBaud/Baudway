@@ -2,7 +2,7 @@
 
 How the C64 client and the server talk, where everything lives in the C64's
 memory, and how the client works inside. The source comments in
-`client/simplenet_client.asm` and `simplenet_server.py` go into more detail; this is
+`client/commuter_c64.asm` and `station_server.py` go into more detail; this is
 the overview.
 
 ## The connection
@@ -23,24 +23,29 @@ and `FILE`.
 
 ## C64 to server
 
-ASCII lines ending in LF.
+ASCII lines ending in LF. The C64 and VIC-20 clients send each command after
+`HELLO` as the one letter in the Short column, to save room in the client:
+the server turns it back into the long word as the line arrives (its log
+shows the long words), and takes the long words too, from the web client and
+older clients. `HELLO` itself stays whole: it's how the server tells which
+client is calling.
 
-| Line | Meaning | Reply |
-|---|---|---|
-| `HELLO PAL` / `HELLO NTSC` | start of a visit (plain `HELLO` = the first, text-only client; `HELLO VIC20 PAL`/`NTSC` = the VIC-20 client, followed by the module areas it has, `LOW BLK3 BLK5`; see [vic20.md](vic20.md)) | `L` |
-| `GET n` | open menu entry n (0-based; in a sub-menu, entry 0 is "< Back") | a page |
-| `KEY n` | a key for the page's app (PETSCII code) | as for a page |
-| `LINE text` | the typed answer to an input request | as for a page |
-| `CANCEL` | RUN/STOP instead of typing | as for a page |
-| `POLL` | fetch the update after an `N` notification | as for a page |
-| `MENU` | <- on a full-screen page: bring the menu back | as for a page |
-| `HELP` | F1 (and F1 again while help shows: the next screen of a long help; any other command starts it from the first) | `H` |
-| `NOTICES` | F4: the notices panel (F4 there goes back) | as for a page |
-| `MOD text` | from a module (`REQUEST` service) | as for a page |
-| `ALLOW Y` / `ALLOW N` | the visitor's answer to "Allow?" for modules | none |
-| `FILE name data` | web client only: a file the visitor picked after an `F` request, name and data in base64 (data `-`: too big to send) | as for a page |
-| `PING` | keep-alive, every ~2 minutes while idle | none |
-| `QUIT` | hanging up (F2, also while waiting) | the server closes the line |
+| Line | Short | Meaning | Reply |
+|---|---|---|---|
+| `HELLO PAL` / `HELLO NTSC` | | start of a visit (plain `HELLO` = the first, text-only client; `HELLO VIC20 PAL`/`NTSC` = the VIC-20 client, followed by the module areas it has, `LOW BLK3 BLK5`; see [vic20.md](vic20.md)). `V40` too (`HELLO VIC20 PAL V2 V40`): the 40-column VIC-20 client, which gets the C64's layouts in 40 x 24 and no modules. `V2` after the machine (`HELLO PAL V2`, `HELLO VIC20 PAL V2 LOW`): a client that asks "Allow?" once at the start of a visit when told to, pages help with `HELP n`, takes prompts of several rows and knows hidden boxes (see below) | `L` |
+| `GET n` | `G n` | open menu entry n (0-based; in a sub-menu, entry 0 is "< Back") | a page |
+| `KEY n` | `K n` | a key for the page's app (PETSCII code) | as for a page |
+| `LINE text` | `L text` | the typed answer to an input request | as for a page |
+| `CANCEL` | `C` | RUN/STOP instead of typing | as for a page |
+| `POLL` | `P` | fetch the update after an `N` notification | as for a page |
+| `MENU` | `B` | <- on a full-screen page: bring the menu back | as for a page |
+| `HELP n` | `H n` | F1: screen n (from 0) of the page's help; F1 again while it shows asks for n + 1, and after the last screen the first comes again. Plain `HELP` (older clients): the server counts, starting again after any other command | `H` |
+| `NOTICES` | `N` | F4: the notices panel (F4 there goes back) | as for a page |
+| `MOD text` | `M text` | from a module (`REQUEST` service) | as for a page |
+| `ALLOW Y` / `ALLOW N` | `A Y` / `A N` | the visitor's answer to "Allow?" for modules (once a visit, and again whenever the server asks for the question again) | none |
+| `FILE name data` | | web client only: a file the visitor picked after an `F` request, name and data in base64 (data `-`: too big to send) | as for a page |
+| `PING` | `Z` | keep-alive, every ~2 minutes while idle | none |
+| `QUIT` | `Q` | hanging up (F2, also while waiting) | the server closes the line |
 
 A visitor who sends nothing for `idle_minutes` (site.toml, default 30) is
 disconnected.
@@ -59,8 +64,8 @@ its own at any time, and so can a small push ending with a one-byte `N`
 | `P` | picture | colour RAM data (1000), 24 padding, screen colours (1000), 24 padding, bitmap (8000), background colour: it lands exactly in place at $5800 |
 | `M` | music | load, init, play (2 bytes each), song (0-based), CIA timer value (2 bytes), then the tune. play = 0: stop the music (nothing follows) |
 | `X` | sound effect | frames of: n, then n x (SID register, value); $FF ends. One frame per interrupt |
-| `A` | app settings | flags: bit 0 = send unused keys to the server as `KEY n`; then, optionally, lines for the "Allow?" screen explaining a module (zero-terminated ASCII, up to 38 characters each, `$FF` at the end; the client clears them at each new visit) |
-| `I` | input request | field x, y, width, max length (up to 120; longer than the field, it scrolls; bit 7: hidden typing, shown as `*`), colour, prompt x, y, prompt length, prompt (screen codes) |
+| `A` | app settings | flags: bit 0 = send unused keys to the server as `KEY n`; bits 1-2 (V2 clients, acted on once after the reply, then cleared) = modules: 1 ($02) ask "Allow?" now if not asked yet this visit, 2 ($04) modules off for the rest of the visit (the client forgets the Y and stops the module), 3 ($06) ask again (the visitor wants them back on: only their Y does that); then, optionally, lines for the "Allow?" screen (zero-terminated ASCII, up to 38 characters each, `$FF` at the end; the client clears them at each new visit) |
+| `I` | input request | field x, y, width, max length (up to 120; longer than the field, it scrolls; bit 7: hidden typing, shown as `*`), colour, prompt x, y, prompt length, prompt (screen codes). A prompt longer than the field's width goes on from x on the next rows, a field's width each (V2 clients: the server word-wraps a long prompt onto the rows above the field) |
 | `G` | game script | steps, see [Game scripts](#game-scripts); also carries a page's sprites |
 | `C` | module | load address (2 bytes), then the module. Empty payload: remove the module |
 | `D` | module data | address (2 bytes), then bytes stored there (only inside memory the running module owns: its area, or a part's): data, or code it swaps in |
@@ -71,7 +76,13 @@ its own at any time, and so can a small push ending with a one-byte `N`
 | `F` | a file (web client only) | first byte: 0 = a file starts (size, 4 bytes low first, then its name in UTF-8), 1 = a piece of it (up to 32 KB), 2 = it ends (the browser saves it), 3 = pick a file to send (the most bytes, 4 bytes): the browser's file picker opens on the next RETURN, and the file comes back as `FILE` |
 | `W` | sampled sounds (web client only) | first byte: 0 = forget the page's sounds, 1 = a WAV file starts (key 1-9, or 0 for none; play now 0/1; size, 4 bytes), 2 = a piece of it, 3 = it ends. In place of the sample player: keys 1-9 play the page's sounds, 0 stops |
 | `Y` | data for a stand-in (web client only) | name length, name, data: for the web client's own versions of modules. `wide80`: the Doors page's 80-column screen, the same commands the wide80 module reads |
-| `K` | text colours (web client only) | count, then count runs of: screen offset (2 bytes, 0-999), length, colour. Sent just before every `T`; painted over the text after it's drawn (the C64 gets the same runs through the colour module) |
+| `K` | text colours (web client only) | count, then count runs of: screen offset (2 bytes, 0-999), length, colour. Sent just before every `T`; painted with the text (the C64 gets the same runs through the colour module) |
+
+A picture page with `picture_loading` set comes in two replies: first the
+page with that text (say "Image loading...") and an `N` without a payload
+just before its `T`, so the client sends `POLL` as soon as it has drawn it;
+the answer to that is the `P` and the page's real text. Any client handles
+this: it needs nothing new.
 
 The server only sends what changed: no `L` if the layout is the same (apart
 from the highlighted entry), no `B` or sprites if they are the same as on the
@@ -96,7 +107,9 @@ then an app's drawing, in one `G`); the text last.
 | 35 ... | the entries, each exactly (menu w - 2) screen codes |
 
 Menu width 0 means no menu (a full-screen page): the cursor keys and RETURN
-then go to the page's app. A divider is a line across the text box joined
+then go to the page's app. Box width 0 (V2 clients) means no text box at all
+(`style = "hidden"`: a module has the screen): no frame, no text. Older
+clients get an invisible 3x3 box in a corner instead. A divider is a line across the text box joined
 to its frame (├───┤), drawn after the text: its row counted from the top of
 the frame (1 = the first row inside), 0 = none. The server sets them from
 `===` lines in the text.
@@ -148,7 +161,7 @@ into slot n and a SPRITE n with shape n. A page without sprites after one
 with sprites gets just SPRITES, which hides them. Games use shape slots 8-14;
 slot 15 and sprite 7 are the notice badge's (a page or game that shows
 sprite 7 gets no badge). The server side of this is the `Game` class
-in `simplenet_apps.py` (see [Writing apps](apps.md#games)).
+in `station_apps.py` (see [Writing apps](apps.md#games)).
 
 ## Transfers
 
@@ -176,7 +189,7 @@ module sends the ordinary line `MOD XF END`.
 | $0400-$07FF | free: module area "low" (the KERNAL's screen, unused) |
 | $0801-$0FFF | main client code |
 | $1000-$2FFF | music (tunes must load and fit here) |
-| $3000-$3FFF | second code block: "Connect to" screen, help, graphics, game scripts, module loader; module services at $3FEA-$3FFF. Stored after the main code in the program file and copied here at start |
+| $3000-$3FFF | second code block: "Connect to" screen, help, graphics, game scripts, module loader; module services at $3FE9-$3FFF. Stored after the main code in the program file and copied here at start |
 | $4000-$43FF | sprite shapes (VIC bank 1 is $4000-$7FFF): page sprites in slots 0-7, game shapes in 8-14, the notice badge in 15 |
 | $4400-$47FF | screen, sprite pointers at $47F8 |
 | $4800-$4FFF | character set: the ROM font plus background tiles |
@@ -256,6 +269,12 @@ CIA timer value that plays it at its intended speed on this machine.
 A byte that isn't a message (the modem's "NO CARRIER") means the line
 dropped. About every two minutes it sends `PING`. F4 sends `NOTICES`.
 
+**The screen saver** is a module the server sends (with the logo as data)
+after the visitor's saver time without anything but `PING`s, with the reply
+to the `POLL` its `N` brings. Its key code sends `MOD SAVER END`; the server
+removes it as soon as any line comes (that one, `HELP`, `NOTICES`...) and
+holds notifications and pushes while it shows. See `modules/saver`.
+
 **Modules.** The loader sits at the end of the $3000 block:
 
 - `mod_recv` takes `C`, `E` and `D` messages: a module (and each part) must
@@ -266,7 +285,9 @@ dropped. About every two minutes it sends `PING`. F4 sends `NOTICES`.
 - `mod_guard` runs before any buffer is filled, and stops a module whose
   pages (or any of its parts') the message would overwrite. Game drawing does the same for the
   background area.
-- `mod_act` runs after each reply: it asks "Allow?" (once per visit), calls
+- `mod_act` runs after each reply: it acts on the `A` message's module
+  command (ask "Allow?" once a visit, modules off, ask again), asks if a
+  module arrived before the question was answered, calls
   init, tells the module about data, and calls its redraw.
 - `mod_kill` calls the module's stop, turns CIA 2 interrupts off and gives the
   NMI back to the client.

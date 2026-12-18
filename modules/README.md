@@ -1,16 +1,16 @@
-# SimpleNet modules
+# Baudway modules
 
-Machine-code add-ons that a SimpleNet page sends to the C64 client. The full
+Machine-code add-ons that a Baudway page sends to the C64 client. The full
 guide is [docs/modules.md](../docs/modules.md).
 
 ```
 modules/
-    simplenet_module.asm     definitions every module imports (don't edit)
+    station_module.asm     definitions every module imports (don't edit)
     template/                a module to copy: start here
     sampleplayer/            plays sampled sounds (used by pages/48-examples/48-samples)
     boardedit/               the message boards' editor (pages/30-communication/15-boards)
     wide80/                  an 80-column screen for door games (pages/35-games/15-doors)
-    simplenet_module_vic20.asm  the same for VIC-20 modules ("SNV1")
+    station_module_vic20.asm  the same for VIC-20 modules ("SNV1")
     vicdoor/                 the door window for the VIC-20 (pages/35-games/15-doors)
 ```
 
@@ -20,10 +20,10 @@ Every module gets its own folder here, holding its source (and anything else
 it needs). Its source imports the shared definitions one level up:
 
 ```
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 ```
 
-`simplenet_module.asm` holds the addresses modules use (memory areas, client
+`station_module.asm` holds the addresses modules use (memory areas, client
 services, screen, zero page) and the rules. It must match the client, so it
 only changes when the client does.
 

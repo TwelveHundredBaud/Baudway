@@ -1,4 +1,4 @@
-"""Chat: IRC-style channels (the engine is simplenet_chat.py).
+"""Chat: IRC-style channels (the engine is station_chat.py).
 
 The page opens on the channel list: channels someone invited you to,
 official channels, then channels visitors made. Choose one with the cursor
@@ -13,9 +13,9 @@ Settings are in config.toml in this folder.
 """
 from pathlib import Path
 
-import simplenet_admin as admin
-import simplenet_apps as apps
-import simplenet_chat as chat
+import station_admin as admin
+import station_apps as apps
+import station_chat as chat
 
 
 def _setup(ctx):
@@ -148,7 +148,7 @@ def _show_list(ctx, note):
     room = ctx.height - 3 - len(legend) - (2 if note else 0)
     lines = apps.cursor_list(ctx, "list", items, room)
     pages = ctx.state["list"]["pages"]
-    head = ctx.config.get("heading", "SimpleNet Chat") + f": {len(rooms)} channels"
+    head = ctx.config.get("heading", "Baudway Chat") + f": {len(rooms)} channels"
     if len(head) > w:                                 # (a narrow screen: the VIC-20)
         head = f"Chat: {len(rooms)} channels"
     if pages > 1:

@@ -26,11 +26,11 @@ import tomllib
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import simplenet_admin as admin
-import simplenet_apps as apps
-import simplenet_notify as notify
-import simplenet_social as social
-import simplenet_text as rich
+import station_admin as admin
+import station_apps as apps
+import station_notify as notify
+import station_social as social
+import station_text as rich
 
 RESUME = True                # (a notice's profile and back: carry on)
 PERMISSIONS = {"polls.make": "Make polls",
@@ -201,7 +201,7 @@ def _may_manage(ctx, p) -> bool:
 # Notices
 # ---------------------------------------------------------------------------
 def notices_at_login(db, user_id, name):
-    """simplenet_notify.py: one notice for open polls not voted in yet."""
+    """station_notify.py: one notice for open polls not voted in yet."""
     if not _config().get("notify_at_login", True):
         return
     with db.cursor() as cur:

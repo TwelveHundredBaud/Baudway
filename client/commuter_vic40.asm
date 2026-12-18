@@ -1,58 +1,53 @@
-// simplenet_vic20.asm - SimpleNet client for the Commodore VIC-20 (PAL and NTSC)
+// commuter_vic40.asm - Baudway Commuter for the VIC-20, 40 columns
 // Modem: SwiftLink-style 6551 ACIA at $9800 (e.g. through a MasC=uerade
 // cartridge converter), interrupt = NMI
 // Needs at least 16K of expansion RAM ($2000-$5FFF).
-// KickAssembler:  java -jar KickAss.jar simplenet_vic20.asm
-// Load and run:   LOAD "SIMPLENET_VIC20",8   RUN
+// KickAssembler:  java -jar KickAss.jar commuter_vic40.asm
+// Load and run:   LOAD "COMMUTER_VIC40",8   RUN
 //
-// The VIC-20 version is text only: the server sends it a 22x23 layout and
-// no backgrounds, pictures, music or sprites (HELLO VIC20 PAL/NTSC). It
-// runs VIC-20 modules ("SNV1", see modules/simplenet_module_vic20.asm),
-// asking "Allow?" once per visit as the C64 client does.
+// The 40-column VIC-20 client: commuter_vic20.asm's code on a 40 x 24
+// screen. The VIC chip can't show 40 columns of text, so the screen is a
+// bitmap: 20 x 12 double-height (8 x 16) characters, each its own, 160 x 192
+// pixels, with a 4 x 8 font drawn into it (font_vic40.asm). The client keeps
+// the text in a copy of a 40 x 24 screen (the "shadow", in expansion RAM)
+// and draws each character into the bitmap as it's written (plot). Colour
+// comes per 8 x 16 block (two characters side by side, two rows): a
+// character takes its block's colour; spaces leave it alone.
 //
-// "Connect to" screen (at start, after F2):
-//   type a host:port or a phone number, RETURN dials, DEL deletes, F2 cancels.
-// SimpleNet mode:
-//   CRSR up / down       = move the menu selection
-//   RETURN               = load the selected page
-//   SPACE / CRSR right   = next screenful of text, CRSR left = previous
-//   F1                   = help (F1 again: the next screen of it)
-//   F2                   = hang up, back to the "Connect to" screen (also
-//                          while dialling or waiting for the server)
-//   F4                   = the notices panel
-//   <-                   = bring back the menu on a full-screen page
-//   RUN/STOP             = stop typing
-//   other keys           = sent to the page's app, if it has one
+// HELLO VIC20 PAL V2 V40: the server sends it the C64's layouts (40
+// columns, 24 rows, the VIC-20's colours), no backgrounds, pictures, music
+// or sprites, and (for now) no modules.
+//
+// Keys: as commuter_vic20.asm.
 //
 // Memory map (VIC-20 with 16K or more of expansion at $2000)
-//   $0400-$0FFF  module area "low" (if the 3K expansion is fitted)
-//   $1000-$11FF  screen (where the KERNAL puts it with expansion RAM)
-//   $1201-$27FF  the client (a BASIC line, SYS, then the code; the module
-//                services at a fixed address, $1210-$1225)
-//   $2800-$2FFF  module area "main" (always)
-//   $3000-$32FF  layout ('L')
-//   $3300-$33FF  modem receive ring buffer
-//   $3400-$347F  input request ('I'); $3480-$34FF the line being typed
-//   $3500-$35FF  app settings ('A')
-//   $3600-$3DFF  help text ('H')
-//   $3E00-$3EFF  sound effect ('X')
-//   $3F00-$3FFF  notification ('N': the badge)
-//   $4000-$5EFF  page text ('T')
-//   $6000-$7FFF  module area "blk3" (with 24K or more)
-//   $9400-$95FF  colour RAM; $9800 the ACIA (or $9C00, see below)
-//   $A000-$BFFF  module area "blk5" (with the full 35K)
+//   $1000-$10EF  the VIC chip's screen: character codes 16-255, in order
+//   $1100-$1FFF  those characters: the bitmap (240 x 16 bytes)
+//   $1201-       where the program loads: it moves itself to $2000 first
+//   $2000-$39FF  the client
+//   $3A00-$3CFF  layout ('L')
+//   $3D00-$3DFF  modem receive ring buffer
+//   $3E00-$3E7F  input request ('I'); $3E80-$3EFF the line being typed
+//   $3F00-$3FFF  app settings ('A')
+//   $4000-$43FF  help text ('H')
+//   $4400-$44FF  sound effect ('X')
+//   $4500-$45FF  notification ('N': the badge)
+//   $4600-$49BF  the shadow screen (40 x 24 screen codes)
+//   $4A00-$4DBF  its colours
+//   $4E00-$5FFF  page text ('T')
+//   $9400-$94EF  colour RAM (one byte per 8 x 16 block)
 
 .encoding "ascii"               // strings are plain ASCII (sent, or converted)
 
 // The address shown on the "Connect to" screen at start, also chosen when
 // building (a KickAssembler command-line variable, no file to edit):
-//   java -jar KickAss.jar simplenet_vic20.asm :server=bbs.example.com:6400
-//   java -jar KickAss.jar simplenet_vic20.asm :server=""          (an empty box)
+//   java -jar KickAss.jar commuter_vic40.asm :server=bbs.example.com:6400
+//   java -jar KickAss.jar commuter_vic40.asm :server=""          (an empty box)
 // Without it: 127.0.0.1:6400.
 //
 // The modem's address, also chosen when building (default $9800, the I/O 2
 // block, where a MasC=uerade with a SwiftLink puts it):
-//   java -jar KickAss.jar simplenet_vic20.asm -define ACIA_9C00     (I/O 3)
+//   java -jar KickAss.jar commuter_vic40.asm -define ACIA_9C00     (I/O 3)
 // Both work together:  ... -define ACIA_9C00 :server=bbs.example.com:6400
 .var DEFAULT_SERVER = "127.0.0.1:6400"
 .if (cmdLineVars.containsKey("server")) {
@@ -86,16 +81,26 @@
 .label ACIA_CMD     = ACIA_BASE+2
 .label ACIA_CTRL    = ACIA_BASE+3
 
-.label layout_buf   = $3000     // 'L' payload, up to $32FF
-.label rx_buf       = $3300     // 256-byte receive ring buffer (page aligned)
-.label inp_buf      = $3400     // 'I' payload
-.label line_buf     = $3480     // the line being typed (LINE_MAX + 1 bytes)
-.label app_buf      = $3500     // 'A' payload
-.label help_buf     = $3600     // 'H' payload, up to $3DFF
-.label sfx_buf      = $3e00     // 'X' payload, up to $3EFF
-.label badge_buf    = $3f00     // 'N' payload: 1 = the end of a push; 2, colour,
+.label RUN_ADDR     = $2000     // where the client runs (it moves itself there)
+.label CODE_END     = $3a00
+.label layout_buf   = $3a00     // 'L' payload, up to $3CFF
+.label rx_buf       = $3d00     // 256-byte receive ring buffer (page aligned)
+.label inp_buf      = $3e00     // 'I' payload
+.label line_buf     = $3e80     // the line being typed (LINE_MAX + 1 bytes)
+.label app_buf      = $3f00     // 'A' payload
+.label help_buf     = $4000     // 'H' payload, up to $43FF
+.label sfx_buf      = $4400     // 'X' payload, up to $44FF
+.label badge_buf    = $4500     // 'N' payload: 1 = the end of a push; 2, colour,
                                 // two screen codes = show the notice badge; 3 = hide it
-.label text_buf     = $4000     // 'T' payload, up to $5EFF
+.label SHADOW       = $4600     // the 40 x 24 screen the client writes (screen codes)
+.label SHADOW_COL   = $4a00     // its colours (SHADOW + COL_ADD pages)
+.label COL_ADD      = >(SHADOW_COL - SHADOW)
+.label text_buf     = $4e00     // 'T' payload, up to $5FFF
+.label VSCREEN      = $1000     // the VIC chip's screen: codes 16-255
+.label BITMAP       = $1100     // character 16's pixels: the bitmap starts here
+.label VCOLOUR      = $9400     // colour RAM, a byte per 8 x 16 block
+.label BCOLS        = 20        // the bitmap's characters across, down
+.label BROWS        = 12
 
 .label ptr          = $fb       // zero-page source pointer
 .label scr          = $fd       // zero-page screen pointer
@@ -113,8 +118,10 @@
 .label KEY_LEFT     = $9d
 .label KEY_STOP     = $03
 
-.label COLS         = 22        // the VIC-20's screen
-.label ROWS         = 23
+.label COLS         = 40        // the screen (in the bitmap)
+.label ROWS         = 24
+.label zg           = $50       // zero page for drawing: the glyph,
+.label zb           = $52       // the bitmap
 .label ADDR_MAX     = 40        // longest address that can be typed (two rows)
 .label LINE_MAX     = 120       // longest line an app can ask for (the field scrolls)
 .label INPUT_ROW    = 6         // "Connect to" screen rows
@@ -178,22 +185,43 @@
 basic_end:
         .word 0
 
-start:                          // $120d = 4621
+start:                          // $120d = 4621: the client up to RUN_ADDR
+        lda #<(load_at + (PAGES - 1) * 256)     // (backwards, a page at a time:
+        sta ptr                                 // where it goes overlaps where
+        lda #>(load_at + (PAGES - 1) * 256)     // it loaded)
+        sta ptr+1
+        lda #<(RUN_ADDR + (PAGES - 1) * 256)
+        sta scr
+        lda #>(RUN_ADDR + (PAGES - 1) * 256)
+        sta scr+1
+        ldx #PAGES
+mv_page:
+        ldy #$ff
+!:      lda (ptr),y
+        sta (scr),y
+        dey
+        cpy #$ff
+        bne !-
+        dec ptr+1
+        dec scr+1
+        dex
+        bne mv_page
         jmp main_start
+load_at:
+.pseudopc RUN_ADDR {
+run_start:
 
-// Module services, at fixed addresses (modules/simplenet_module_vic20.asm):
-// they stay put however the client grows.
-mod_acia:     .word ACIA_BASE   // $1210 MOD_ACIA: where the modem is
-mod_covered:  .byte 0           // $1212 MOD_COVERED: help or "Allow?" is up
-mod_version:  .byte 1           // $1213 MOD_VERSION
-mod_api:                        // $1214 MOD_API
+// Module services (no modules on the 40-column client yet: kept for later)
+mod_acia:     .word ACIA_BASE   // MOD_ACIA: where the modem is
+mod_covered:  .byte 0           // MOD_COVERED: help or "Allow?" is up
+mod_version:  .byte 1           // MOD_VERSION
+mod_api:                        // MOD_API
         jmp acia_drain          // +0  ACIA_DRAIN
         jmp api_nmi_on          // +3  NMI_ON
         jmp api_nmi_off         // +6  NMI_OFF
         jmp api_request         // +9  REQUEST
         jmp api_sfx             // +12 SFX
         jmp redraw_all          // +15 REDRAW
-.errorif mod_api != $1214, "The module services must stay at $1214"
 
 main_start:
         lda #$0e                // lower/upper case characters
@@ -202,6 +230,7 @@ main_start:
         jsr CHROUT
         tsx
         stx saved_sp
+        jsr screen40            // the bitmap screen
         jsr make_rows
         ldx #ADDR_MAX           // start with the default address
 !:      lda default_addr,x
@@ -251,18 +280,14 @@ fr_no:  lda #0
         bpl !-
         rts
 
-// make_rows: row_lo/row_hi for the screen the KERNAL set up; colour RAM
-// follows it ($9400 for a screen at $1000, $9600 for $1E00)
+// make_rows: row_lo/row_hi for the shadow screen (its colours COL_ADD
+// pages on)
 make_rows:
-        lda HIBASE
-        and #$02
-        ora #$94
-        sec
-        sbc HIBASE
-        sta col_add             // screen page + col_add = colour RAM page
-        lda #0
+        lda #COL_ADD
+        sta col_add             // shadow page + col_add = its colours' page
+        lda #<SHADOW
         sta scr
-        lda HIBASE
+        lda #>SHADOW
         sta scr+1
         ldx #0
 !:      lda scr
@@ -281,9 +306,9 @@ make_rows:
         rts
 
 // ---------------------------------------------------------------
-// SimpleNet mode
+// Online mode
 // ---------------------------------------------------------------
-enter_simplenet:
+enter_station:
         jsr rx_flush            // drop the rest of the modem's CONNECT line
         lda #0
         sta sel
@@ -475,10 +500,12 @@ handle_msgs:
 hm_loop:
         jsr recv_msg
         lda msg_type
-        cmp #MSG_APP            // app settings: remember them
-        bne !+
-        ldx app_buf
-        stx app_keys
+        cmp #MSG_APP            // app settings: remember bit 0 (keys to the app);
+        bne !+                  // bits 1-2 are for mod_act (modules on/off)
+        lda app_buf
+        and #1
+        sta app_keys
+        lda msg_type
 !:      cmp #MSG_NOTIFY         // notification: poll when idle
         bne hm_types
         ldx msg_len             // (with a payload: a push's end, maybe the badge)
@@ -695,21 +722,45 @@ draw_screen:
         ldx #8                  // the menu's frame characters
         jmp draw_frame
 
-clear_screen:                   // all 22 x 23 = 506 cells
-        lda row_lo
-        sta scr
-        lda row_hi
-        sta scr+1
-        lda #$20
-        ldy #0
+clear_screen:                   // the shadow (spaces, white), the bitmap,
+        ldy #0                  // the colours
         sty badge_shown         // (the badge's corner is gone too)
-!:      sta (scr),y
+!:      lda #$20
+        sta SHADOW,y
+        sta SHADOW+$100,y
+        sta SHADOW+$200,y
+        sta SHADOW+$2c0,y       // (to $49BF: 960 cells)
+        lda #1
+        sta SHADOW_COL,y
+        sta SHADOW_COL+$100,y
+        sta SHADOW_COL+$200,y
+        sta SHADOW_COL+$2c0,y
         iny
         bne !-
-        inc scr+1
-!:      sta (scr),y
+        lda #0                  // the bitmap: 15 pages, $1100-$1FFF
+!:
+        sta BITMAP+$000,y
+        sta BITMAP+$100,y
+        sta BITMAP+$200,y
+        sta BITMAP+$300,y
+        sta BITMAP+$400,y
+        sta BITMAP+$500,y
+        sta BITMAP+$600,y
+        sta BITMAP+$700,y
+        sta BITMAP+$800,y
+        sta BITMAP+$900,y
+        sta BITMAP+$a00,y
+        sta BITMAP+$b00,y
+        sta BITMAP+$c00,y
+        sta BITMAP+$d00,y
+        sta BITMAP+$e00,y
         iny
-        cpy #COLS*ROWS-256
+        bne !-
+        ldy #BCOLS*BROWS-1
+        lda #1
+!:      sta VCOLOUR,y
+        dey
+        cpy #$ff
         bne !-
         rts
 
@@ -1103,15 +1154,18 @@ bm_rts: rts
 badge_hide:
         lda badge_shown
         beq !++
+        lda cur_color
+        pha
         ldy #1
 !:      jsr bm_ptr              // what was there comes back
-        lda badge_save,y
-        sta (scr),y
-        jsr bm_col
         lda badge_save+2,y
-        sta (scr),y
+        sta cur_color
+        lda badge_save,y
+        jsr plot
         dey
         bpl !-
+        pla
+        sta cur_color
 !:      lda #0
         sta badge_on
         sta badge_shown
@@ -1140,18 +1194,340 @@ set_pos:
         sta scr+1
         rts
 
-// plot: A = screen code at (scr),Y in cur_color. Keeps X and Y.
+// plot: A = screen code at (scr),Y in cur_color: into the shadow screen,
+// then drawn in the bitmap. Keeps X and Y.
 plot:
+        sta pl_code
+        cmp (scr),y             // already there: nothing to draw (a space over
+        bne pl_draw             // a space: its colour can't show either)
+        cmp #$20
+        beq pl_same2            // (a space over a space: its colour never shows)
+        lda scr+1               // the same character: and the same colour?
+        pha
+        clc
+        adc col_add
+        sta scr+1
+        lda (scr),y
+        cmp cur_color
+        beq pl_same
+        pla
+        sta scr+1
+        lda pl_code
+        jmp pl_draw
+pl_same:
+        pla
+        sta scr+1
+        lda pl_code
+        rts
+pl_same2:
+        rts
+pl_draw:
+        pha
+        lda (scr),y             // (what was there: see blk_colour)
+        sta pl_old
+        pla
         sta (scr),y
+        stx pl_x
+        sty pl_y
         lda scr+1
         pha
         clc
-        adc col_add             // screen page -> colour RAM page
+        adc col_add             // shadow page -> its colours' page
         sta scr+1
         lda cur_color
         sta (scr),y
         pla
         sta scr+1
+        tya                     // the cell: (scr + Y - SHADOW) = row * 40 + column
+        clc
+        adc scr
+        sta pl_off
+        lda scr+1
+        adc #0
+        sec
+        sbc #>SHADOW
+        sta pl_off+1
+        lda pl_off              // /8 (0-119), then /5 by a table: the row
+        lsr pl_off+1
+        ror
+        lsr pl_off+1
+        ror
+        lsr pl_off+1
+        ror
+        tax
+        lda div5,x
+        sta pl_row
+        tax
+        lda pl_off              // the column: what's left (under 40)
+        sec
+        sbc mul40,x
+        sta pl_col
+        jsr draw_cell
+        ldx pl_x
+        ldy pl_y
+        rts
+
+// draw_cell: pl_code at pl_row, pl_col in the bitmap, in cur_color
+draw_cell:
+        lda pl_row              // the 8 x 16 character: (row/2) * 20 + col/2
+        lsr
+        tax
+        lda pl_col
+        lsr
+        tay
+        sty pl_bx
+        clc                     // its colour RAM byte
+        adc brow20,x
+        sta pl_ci
+        lda bm_lo,x             // its pixels: BITMAP + that * 16, + 8 for
+        sta zb                  // an odd row
+        lda bm_hi,x
+        sta zb+1
+        tya
+        asl
+        asl
+        asl
+        asl
+        bcc !+
+        inc zb+1
+        clc
+!:      adc zb
+        sta zb
+        bcc !+
+        inc zb+1
+!:      lda pl_row
+        and #1
+        beq !+
+        lda zb
+        clc
+        adc #8
+        sta zb
+        bcc !+
+        inc zb+1
+!:      lda pl_code             // the glyph: font + (code AND 127) * 8
+        and #$7f
+        sta zg
+        lda #0
+        asl zg
+        rol
+        asl zg
+        rol
+        asl zg
+        rol
+        clc
+        adc #>font40
+        sta zg+1
+        lda zg
+        clc
+        adc #<font40
+        sta zg
+        bcc !+
+        inc zg+1
+!:      ldx #$f0                // the left or right half of the byte
+        lda pl_col
+        and #1
+        beq !+
+        ldx #$0f
+!:      stx pl_mask
+        txa
+        eor #$ff
+        sta pl_keep
+        lda #0                  // reversed (codes 128-255): inverted
+        bit pl_code
+        bpl !+
+        lda #$ff
+!:      sta pl_inv
+        ldy #7
+        lda (zg),y
+        eor pl_inv
+        and pl_mask
+        sta pl_t
+        lda (zb),y
+        and pl_keep
+        ora pl_t
+        sta (zb),y
+        ldy #6
+        lda (zg),y
+        eor pl_inv
+        and pl_mask
+        sta pl_t
+        lda (zb),y
+        and pl_keep
+        ora pl_t
+        sta (zb),y
+        ldy #5
+        lda (zg),y
+        eor pl_inv
+        and pl_mask
+        sta pl_t
+        lda (zb),y
+        and pl_keep
+        ora pl_t
+        sta (zb),y
+        ldy #4
+        lda (zg),y
+        eor pl_inv
+        and pl_mask
+        sta pl_t
+        lda (zb),y
+        and pl_keep
+        ora pl_t
+        sta (zb),y
+        ldy #3
+        lda (zg),y
+        eor pl_inv
+        and pl_mask
+        sta pl_t
+        lda (zb),y
+        and pl_keep
+        ora pl_t
+        sta (zb),y
+        ldy #2
+        lda (zg),y
+        eor pl_inv
+        and pl_mask
+        sta pl_t
+        lda (zb),y
+        and pl_keep
+        ora pl_t
+        sta (zb),y
+        ldy #1
+        lda (zg),y
+        eor pl_inv
+        and pl_mask
+        sta pl_t
+        lda (zb),y
+        and pl_keep
+        ora pl_t
+        sta (zb),y
+        ldy #0
+        lda (zg),y
+        eor pl_inv
+        and pl_mask
+        sta pl_t
+        lda (zb),y
+        and pl_keep
+        ora pl_t
+        sta (zb),y
+        // fall through: the block's colour
+
+// blk_colour: the colour of pl_row, pl_col's 8 x 16 block, from its four
+// characters in the shadow: a reversed character (the menu's highlighted
+// entry) first, then other characters, then reversed spaces (a solid frame,
+// the rest of a highlight bar), then spaces; between equals, the one just
+// drawn
+blk_colour:
+        lda pl_old              // no change can come of it: the new character
+        jsr rank                // ranks as high as the old, and its colour is
+        stx pl_t                // the block's already
+        lda pl_code
+        jsr rank
+        cpx pl_t
+        bcc bk_all
+        ldx pl_ci
+        lda VCOLOUR,x
+        eor cur_color
+        and #7
+        bne bk_all
+        rts
+bk_all: lda pl_row
+        and #$fe
+        tax
+        lda row_lo,x            // zg: the block's top row in the shadow
+        sta zg
+        lda row_hi,x
+        sta zg+1
+        lda #0
+        sta pl_best
+        lda pl_row              // the cell just drawn: offset (row AND 1) * 40 + col
+        and #1
+        beq !+
+        lda #40
+!:      clc
+        adc pl_col
+        tay
+        jsr bc_try
+        lda pl_col              // then all four
+        and #$fe
+        tay
+        jsr bc_try
+        iny
+        jsr bc_try
+        tya
+        clc
+        adc #39
+        tay
+        jsr bc_try
+        iny
+        jsr bc_try
+        ldx pl_ci
+        lda pl_bcol
+        and #7
+        sta VCOLOUR,x
+        rts
+
+bc_try:                         // Y = a cell: its colour if it ranks higher
+        lda (zg),y
+        jsr rank
+        cpx pl_best
+        bcc bc_rts
+        beq bc_rts
+        stx pl_best
+        lda zg+1
+        pha
+        clc
+        adc #COL_ADD
+        sta zg+1
+        lda (zg),y
+        sta pl_bcol
+        pla
+        sta zg+1
+bc_rts: rts
+
+// rank: X = how much a screen code A counts for its block's colour: a
+// space 1, a reversed space (a solid area) 2, a character 3, a reversed
+// one (a highlight) 4. Keeps Y.
+rank:
+        sta pl_t2
+        and #$7f
+        ldx #1
+        cmp #$20
+        beq !+
+        cmp #$60
+        beq !+
+        ldx #3
+!:      bit pl_t2
+        bpl !+
+        inx
+!:      rts
+
+// screen40: the VIC chip on the bitmap: 20 x 12 characters of 8 x 16 at
+// $1000 (screen) and $1000 (characters: codes 16-255 from $1100), the
+// picture moved to stay centred (2 columns fewer, 8 lines more)
+screen40:
+        ldx #0
+!:      txa
+        clc
+        adc #16
+        sta VSCREEN,x
+        inx
+        cpx #BCOLS*BROWS
+        bne !-
+        jsr clear_screen
+        lda $9000               // 16 pixels narrower: 8 to the right
+        clc
+        adc #2
+        sta $9000
+        lda $9001               // 8 lines taller: 4 up
+        sec
+        sbc #2
+        sta $9001
+        lda #BCOLS              // (bit 7 = 0: the screen at $1000)
+        sta $9002
+        lda #BROWS*2+1          // rows, 8 x 16 characters
+        sta $9003
+        lda #$cc                // the screen at $1000, the characters at $1000
+        sta $9005
         rts
 
 // ---------------------------------------------------------------
@@ -1217,20 +1593,33 @@ im_cancel:
         ldy #>cancel_str
         jmp send_line
 
+// im_prompt: from INP_PY down, a row of up to the field's width each (a
+// long prompt comes word-wrapped onto several rows, padded with spaces)
 im_prompt:
         lda INP_COLOR
         and #$07
         sta cur_color
-        ldx INP_PY
+        lda INP_PY
+        sta row
+        ldx #0
+ip_row: stx idx
+        ldx row
         lda INP_PX
         jsr set_pos
+        ldx idx
         ldy #0
-!:      cpy INP_PLEN
+!:      cpx INP_PLEN
         beq !+
-        lda INP_PROMPT,y
+        cpy INP_W
+        beq ip_next
+        lda INP_PROMPT,x
         jsr plot
+        inx
         iny
         bne !-
+ip_next:
+        inc row
+        bne ip_row              // (always)
 !:      rts
 
 // im_field: the typed text, a block cursor, then spaces to the field width;
@@ -1284,33 +1673,33 @@ im_star:
 // Help (F1): the server's help.txt, wrapped to 20 columns for us;
 // F1 again asks for its next screen
 // ---------------------------------------------------------------
-fetch_help:
+fetch_help:                     // "HELP 0", then HELP 1, 2... for F1 again
+        lda #0
+        sta help_n
+fh_next:
         ldx #<help_str
         ldy #>help_str
         jsr tx_str
+        lda help_n
+        jsr tx_dec
         lda #10
         jsr tx_byte
         lda #MSG_HELP
         jsr handle_msgs
+        lda #0                  // full screen until a key is pressed
+        sta row
+        jsr clear_screen        // (uses Y: so the address comes after it)
         ldx #<help_buf
         ldy #>help_buf
-        jsr show_help_at
-        cpx #KEY_F1
-        beq fetch_help
-        rts
-
-// show_help_at: X/Y = zero-terminated ASCII lines, $FF at the end, shown
-// full screen until a key is pressed (X = the key)
-show_help_at:
-        lda #0
-        sta row
-        jsr clear_screen
         jsr print_lines
 sh_wait:
         jsr GETIN
         beq sh_wait
-        tax
-        rts
+        cmp #KEY_F1
+        bne !+
+        inc help_n
+        bne fh_next             // (always)
+!:      rts
 
 // print_lines: X/Y = zero-terminated ASCII lines, $FF at the end, printed
 // from row "row" in white (stops at the bottom of the screen)
@@ -1537,7 +1926,7 @@ cd_entry:
         sta online
         jmp cs_key              // the reply stays on screen
 cd_ok:
-        jmp enter_simplenet
+        jmp enter_station
 cd_next:
         lda tmp
         clc
@@ -1823,7 +2212,7 @@ more_txt:
 // Modules ("SNV1"): machine code a page sends ('C'), started after the
 // visitor says Y to "Allow?" (once per visit), with hooks for every frame,
 // keys, data from the server ('D') and redraws. The header at its load
-// address, as on the C64 (modules/simplenet_module_vic20.asm):
+// address, as on the C64 (modules/station_module_vic20.asm):
 //   +0 "SNV1"   +4 jmp init    +7 jmp stop    +10 jmp frame
 //   +13 jmp key +16 jmp data   +19 jmp redraw +22 data start, end
 // ===============================================================
@@ -2035,6 +2424,25 @@ mod_kill:
 // first time in a visit); a running one hears about a 'D' block, then
 // gets its redraw call.
 mod_act:
+        lda app_buf             // bits 1-2 of the 'A' flags: the server about
+        and #6                  // modules (once: cleared here)
+        beq ma_mod
+        tax
+        eor app_buf
+        sta app_buf
+        cpx #4
+        beq ma_off
+        bcc !+
+        lda #0                  // 6: ask again (to turn them back on: only
+        sta mod_allow           // the visitor's Y does that)
+!:      lda mod_allow           // 2: ask, if not asked yet this visit
+        bne ma_mod
+        jsr mod_ask
+        jmp ma_mod
+ma_off: lda #2                  // 4: off for the rest of the visit
+        sta mod_allow
+        jsr mod_kill
+ma_mod:
         lda mod_state
         cmp #$40
         bne ma_run
@@ -2052,7 +2460,7 @@ mod_act:
         jmp hk_redraw
 ma_run:
         bit mod_state
-        bpl mod_rts
+        bpl ma_rts
         ldy d_addr+1            // a 'D' block came: X/Y = address, A = length
         beq mod_redraw
         ldx d_addr
@@ -2062,8 +2470,9 @@ ma_run:
         jsr hk_data
 mod_redraw:
         bit mod_state
-        bpl mod_rts
+        bpl ma_rts
         jmp hk_redraw
+ma_rts: rts
 
 // mod_key: from ui_loop, A = key. Carry set if the module used it (A kept).
 mod_key:
@@ -2126,14 +2535,18 @@ ma_key: jsr GETIN
 // ---------------------------------------------------------------
 // REQUEST: X/Y = zero-terminated ASCII: "MOD text" to the server, then its
 // reply as for a key. Only from a module's key code.
-api_request:
-        stx ptr
-        sty ptr+1
+api_request:                    // X/Y = the module's text: kept on the stack
+        txa                     // (tx_str uses ptr)
+        pha
+        tya
+        pha
         ldx #<mod_str
         ldy #>mod_str
         jsr tx_str
-        ldx ptr
-        ldy ptr+1
+        pla
+        tay
+        pla
+        tax
         jmp send_line
 
 // SFX: A/X = an effect (the 'X' format, up to 256 bytes): played from the
@@ -2183,22 +2596,24 @@ api_nmi_off:
         cli
         rts
 
-allow_txt:    .text "A page wants to run"
+allow_txt:    .text "This site may run"
               .byte 0
-              .text "a program (a module)"
+              .text "programs (modules)"
               .byte 0
               .text "on your VIC-20."
               .byte 0, $ff
-allow_q:      .text "Allow it? (Y/N)"
-              .byte 0, $ff
-allow_str:    .text "ALLOW "
+allow_q:      .text "Allow them this"
               .byte 0
-mod_str:      .text "MOD "
+              .text "visit? (Y/N)"
+              .byte 0, $ff
+allow_str:    .text "A "
+              .byte 0
+mod_str:      .text "M "
               .byte 0
 
 type_tab:   .byte MSG_LAYOUT, MSG_TEXT, MSG_INPUT, MSG_APP, MSG_HELP, MSG_SFX, MSG_NOTIFY
 start_tab:  .byte >layout_buf, >text_buf, >inp_buf, >app_buf, >help_buf, >sfx_buf, >badge_buf
-end_tab:    .byte $33, $5f, $35, $36, $3e, $3f, $40
+end_tab:    .byte $3d, $60, $3f, $40, $44, $45, $46
 
 // Types handle_msgs keeps track of, in the order it acts on them
 got_types:  .byte MSG_LAYOUT, MSG_SFX, MSG_TEXT, MSG_INPUT
@@ -2208,38 +2623,41 @@ default_addr:                   // shown on the "Connect to" screen at start
         .text DEFAULT_SERVER    // (:server=... when building, see the top)
         .fill ADDR_MAX + 1 - (* - default_addr), 0
 .errorif DEFAULT_SERVER.size() > ADDR_MAX, "The :server address is longer than can be typed (40)"
+// Commands after HELLO go out as one letter (the server takes the long
+// words too): G GET, Q QUIT, K KEY, L LINE, C CANCEL, P POLL, B MENU,
+// H HELP, N NOTICES, A ALLOW, M MOD, Z PING (docs/protocol.md)
 hello_str:    .text "HELLO VIC20 "
               .byte 0
-pal_str:      .text "PAL"
+pal_str:      .text "PAL V2 V40"       // (V2: as the 22-column client; V40: 40 columns,
+              .byte 0                  // so the server sends the C64's layouts)
+ntsc_str:     .text "NTSC V2 V40"
               .byte 0
-ntsc_str:     .text "NTSC"
+get_str:      .text "G "
               .byte 0
-get_str:      .text "GET "
-              .byte 0
-quit_str:     .text "QUIT"
+quit_str:     .text "Q"
               .byte 10, 0
 wake_str:     .byte 13
               .text "ATH"
               .byte 13, 0
 atdt_str:     .text "ATDT "
               .byte 0
-key_str:      .text "KEY "
+key_str:      .text "K "
               .byte 0
-line_str:     .text "LINE "
+line_str:     .text "L "
               .byte 0
-cancel_str:   .text "CANCEL"
+cancel_str:   .text "C"
               .byte 0
-poll_str:     .text "POLL"
+poll_str:     .text "P"
               .byte 0
-help_str:     .text "HELP"
+help_str:     .text "H "
               .byte 0
-menu_str:     .text "MENU"
+menu_str:     .text "B"
               .byte 0
-notices_str:  .text "NOTICES"
+notices_str:  .text "N"
               .byte 0
-ping_str:     .text "PING"
+ping_str:     .text "Z"
               .byte 0
-title_txt:    .text "SimpleNet"
+title_txt:    .text "Commuter"
               .byte 0
 prompt_txt:   .text "Connect to (address"
               .byte 0
@@ -2328,8 +2746,49 @@ mod_state:  .byte 0     // module: 0 none, $40 loaded (not started), $80 running
 mod_first:  .byte 0, 0, 0  // its pages: mod_first,x up to (not including) mod_end,x
 mod_end:    .byte 0, 0, 0  //   (x = 0: the module; 1-2: its parts, 'E')
 mod_allow:  .byte 0     // this visit's answer to "Allow?": 0 not asked, 1 yes, 2 no
+help_n:     .byte 0     // the help page F1 asks for (HELP n)
 d_addr:     .word 0     // a 'D' block in this reply (high byte 0: none)
 d_len:      .byte 0
 area_ok:    .fill MOD_AREAS, 0  // which areas have RAM (find_ram)
 
-.errorif * > $2800, "The client has grown into the module area at $2800"
+pl_code:    .byte 0     // plot / draw_cell
+pl_x:       .byte 0
+pl_y:       .byte 0
+pl_off:     .word 0
+pl_row:     .byte 0
+pl_col:     .byte 0
+pl_bx:      .byte 0
+pl_ci:      .byte 0
+pl_mask:    .byte 0
+pl_keep:    .byte 0
+pl_inv:     .byte 0
+pl_t:       .byte 0
+pl_old:     .byte 0     // what the cell had before
+pl_t2:      .byte 0
+pl_best:    .byte 0     // blk_colour: the rank so far, its colour
+pl_bcol:    .byte 0
+
+div5:                                           // (offset / 8) / 5 = the row
+            .byte 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3
+            .byte 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6
+            .byte 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8, 8, 8, 9, 9, 9
+            .byte 9, 9, 10, 10, 10, 10, 10, 11, 11, 11, 11, 11, 12, 12, 12, 12
+            .byte 12, 13, 13, 13, 13, 13, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15
+            .byte 16, 16, 16, 16, 16, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 19
+            .byte 19, 19, 19, 19, 20, 20, 20, 20, 20, 21, 21, 21, 21, 21, 22, 22
+            .byte 22, 22, 22, 23, 23, 23, 23, 23
+mul40:                                          // the row's first offset (low byte)
+            .byte 0, 40, 80, 120, 160, 200, 240, 24, 64, 104, 144, 184, 224, 8, 48, 88
+            .byte 128, 168, 208, 248, 32, 72, 112, 152
+brow20:                                         // colour RAM: the block row's first
+            .byte 0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220
+bm_lo:                                          // the block row's pixels
+            .byte 0, 64, 128, 192, 0, 64, 128, 192, 0, 64, 128, 192
+bm_hi:
+            .byte 17, 18, 19, 20, 22, 23, 24, 25, 27, 28, 29, 30
+font40:
+#import "font_vic40.asm"
+
+.errorif * > CODE_END, "The client has grown into its buffers at CODE_END"
+}                                   // (the end of .pseudopc RUN_ADDR)
+.label PAGES = (CODE_END - RUN_ADDR) / 256

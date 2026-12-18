@@ -1,4 +1,4 @@
-# Hi-Lo: the sample door (doors/hilo/hilo.py under the SimpleNet folder)
+# Hi-Lo: the sample door (doors/hilo/hilo.py under the Baudway folder)
 name = "Hi-Lo"
 genre = "Puzzle"
 about = "Guess the number in seven tries. A small sample door: it shows the door setup works."

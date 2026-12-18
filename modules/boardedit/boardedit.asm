@@ -30,7 +30,7 @@
 //           the text box's), then the text to start with (ASCII, "\" for £,
 //           "|" for RETURN, 0 at the end)
 
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 
 * = AREA_HIGH
 
@@ -54,7 +54,7 @@
 header:
         .byte $53, $4e, $4d, $31        // "SNM1"
         jmp init
-        jmp done                        // stop: nothing to put back
+        jmp stop
         jmp done                        // frame: not used
         jmp key
         jmp data
@@ -67,6 +67,11 @@ header:
 init:
         lda #0
         sta editing
+        lda MOD_VERSION         // version 3: the client draws the text in the
+        cmp #3                  // background colour and lets us paint all of
+        bcc data                // it straight away (no white flash first)
+        lda #1
+        sta MOD_TEXTCOL
         // fall through
 data:                           // (the client names only the last block of a
         lda ed_cmd              // reply, so a new edit block is told apart by
@@ -81,11 +86,86 @@ redraw:
         jmp show
 done:   rts
 
+stop:
+        lda MOD_VERSION
+        cmp #3
+        bcc done
+        lda #0                  // the client draws the text's colour again
+        sta MOD_TEXTCOL
+        rts
+
+// base: every cell inside the box in the box's text colour, except the
+// rows with a line across them (they keep the frame's colour). As in
+// modules/colortext; r is free here (show sets it again)
+base:
+        lda L_BW                // a hidden box: nothing
+        beq bs_done
+        ldx L_BY                // r: the first cell inside the frame
+        inx
+        lda #0
+        sta r+1
+        txa                     // r = row * 40 (via 8 + 32) + x + 1
+        asl
+        asl
+        asl
+        sta r
+        asl
+        rol r+1
+        asl
+        rol r+1
+        clc
+        adc r
+        sta r
+        bcc !+
+        inc r+1
+!:      lda r
+        sec                     // + L_BX + 1
+        adc L_BX
+        sta r
+        lda r+1
+        adc #>COLOR_RAM
+        sta r+1
+        lda L_BH
+        sec
+        sbc #2
+        beq bs_done
+        sta b_rows
+        lda #1
+        sta b_rowno
+b_row:  lda b_rowno
+        cmp L_BDIV1
+        beq b_next
+        cmp L_BDIV2
+        beq b_next
+        ldy L_BW
+        dey
+        dey
+        dey
+        lda L_BTEXT
+!:      sta (r),y
+        dey
+        bpl !-
+b_next: lda r
+        clc
+        adc #40
+        sta r
+        bcc !+
+        inc r+1
+!:      inc b_rowno
+        dec b_rows
+        bne b_row
+bs_done:
+        rts
+
 // paint: the colour runs (as modules/colortext)
 paint:
         lda MOD_COVERED
         bne pt_done
-        lda runs
+        lda MOD_VERSION
+        cmp #3
+        bcc !+
+        jsr base                // the box's text colour first
+!:      lda runs
         beq pt_done
         sta cnt
         lda #<(runs+1)
@@ -1135,7 +1215,9 @@ sendp:   .word 0                // sending: how far
 nz:      .byte 0
 dig:     .byte 0
 outy:    .byte 0
-sbuf:    .fill CHUNK + 2, 0     // a request: "P" or "D", the part, 0
+sbuf:    .fill CHUNK + 2, 0
+b_rows:  .byte 0                // base: rows left
+b_rowno: .byte 0                //   and the row inside the box     // a request: "P" or "D", the part, 0
 
 // ---------------------------------------------------------------
 // Data area

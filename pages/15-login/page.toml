@@ -1,7 +1,7 @@
 title = "Login"
 access = "guest"       # who may open it: guest, user, moderator or owner (and up)
 type = "app"           # runs app.py: log in, make an account, log out
-# Accounts are kept in MariaDB (database.toml), see simplenet_users.py.
+# Accounts are kept in MariaDB (database.toml), see station_users.py.
 
 [box]
 dividers = [1]         # a line under "Login" (row 0), joined to the frame

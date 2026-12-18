@@ -1,7 +1,7 @@
 # The help VIC-20 visitors see (F1): up to 20 characters a line, 23 lines a
 # screen; a line of just --- starts the next screen. A page folder can have
 # its own help_vic20.txt too (else its help.txt is used, wrapped narrower).
-SIMPLENET KEYS
+COMMUTER KEYS
 
 CRSR UP/DOWN
   choose a page

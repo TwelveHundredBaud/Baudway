@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Hi-Lo: a sample SimpleNet door (and a template for writing your own).
+"""Hi-Lo: a sample Baudway door (and a template for writing your own).
 
 A door is any program that talks to a terminal: it prints text with ANSI
-codes and reads keys from its input. SimpleNet runs it in a pseudo-terminal
-and shows the screen on the C64. This one:
+codes and reads keys from its input. Baudway Station runs it in a
+pseudo-terminal and shows the screen on the C64. This one:
   - reads the player's name from DOOR.SYS (line 10), the path given as its
     argument, or from the SN_USER environment variable;
   - keeps to 40 columns (SN_COLUMNS) and 22 rows (SN_ROWS);

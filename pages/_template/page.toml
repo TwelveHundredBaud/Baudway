@@ -44,6 +44,8 @@ title = "My page"        # menu title (default: made from the folder name)
 # folder is used if it exists. About 10 KB: roughly 3 seconds to load.
 # picture = "photo.png"
 # picture_background = "blue"   # the colour all blocks share (default: most common)
+# picture_loading = "Image loading..."   # the page's text while it arrives
+                                        # (default: site.toml [screen])
 
 # Full-screen mode: hide the menu while on this page. The visitor's <- key brings it
 # back. Apps can also switch with ctx.fullscreen(True/False). The text box then
@@ -80,9 +82,10 @@ title = "My page"        # menu title (default: made from the folder name)
 # behind = false         # true: text and background characters cover it
 # color = "cyan"         # optional: overrides the colour found in the PNG
 
-# Module: a machine-code add-on for the C64 client (see simplenet_modules.py;
+# Module: a machine-code add-on for the C64 client (see station_modules.py;
 # authors start from modules/template/template.asm). The visitor is asked "Allow?"
-# once per visit. A module lives in one memory area and the server only sends
+# once per visit, as it starts; the Modules page lists every module (from
+# about and author below) and can turn them off or on. A module lives in one memory area and the server only sends
 # it when this page leaves that area free: "picture" modules can't go on pages
 # with a full-screen picture, "background" ones not on pages with a background
 # picture or on app pages, "menu" ones only on full-screen pages. The server
@@ -91,11 +94,22 @@ title = "My page"        # menu title (default: made from the folder name)
 # [module]
 # file = "sampleplayer.prg"   # in this folder or pages/_shared
 # keep = true                 # stay loaded on the next pages (default: this page only)
-# about = "It plays the sounds on this page."   # (shown when the C64 asks "Allow?")
+# about = "It plays the sounds on this page."   # (on the Modules page)
+# author = "Sysop"            # who made it (on the Modules page)
+# clean_font = true           # it reads the C64's font: no background picture here
 # color = true                # the module shows the £ colour codes (like colortext)
 # color_bytes = 512           # room for the colour runs in its data area (default: all)
 # parts = ["mymod_gfx.prg"]   # more of it in other areas (up to two; see docs/modules.md)
 # vic20 = "mymod_vic.prg"     # the VIC-20's own module (and vic20_parts = [...])
+# An app that loads modules itself (ctx.load_module), for the Modules page:
+# uses_modules = ["wide80.prg"]   # (at the top, with the plain settings)
+# The notice badge somewhere else on this page (e.g. clear of its sprites):
+# [notify]
+# x = 296
+# y = 0
+# A full-screen page whose module draws the whole screen: no text box at all
+# [fullscreen_box]
+# style = "hidden"
 # [module.samples]            # sound files for sampleplayer.prg (keys 1-9)
 # files = ["boom.wav"]
 # rate = 5000

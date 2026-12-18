@@ -1,5 +1,5 @@
-# Chat settings (read by app.py; the engine is simplenet_chat.py)
-heading = "SimpleNet Chat"
+# Chat settings (read by app.py; the engine is station_chat.py)
+heading = "Baudway Chat"
 channels = ["lobby"]          # official channels made the first time chat runs
                               # (after that, owners and chat admins use /official)
 max_channels = 1              # user channels one person can have open at a time

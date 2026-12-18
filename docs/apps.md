@@ -59,14 +59,14 @@ changes), plus any sound, typing request or game drawing you asked for.
 
 Handlers run in a worker thread, so a slow database query doesn't hold up
 other visitors. Code shared between visitors (module-level lists and dicts)
-must be guarded with a `threading.Lock`; see the Mail app or `simplenet_chat.py`.
+must be guarded with a `threading.Lock`; see the Mail app or `station_chat.py`.
 
 ## What ctx can do
 
 | | |
 |---|---|
 | `ctx.show(text)` | set the page text (word-wrapped like `text.txt`; `---` starts a new screenful). A line starting with `apps.REVERSE` shows in reverse, as a bar across the box: a cursor for a list you move with the cursor keys (best on pages without a background). A line that is just `apps.RULE` (`===`) is a line across the box joined to its frame (under a title, say) |
-| `ctx.ask(prompt, max_len=38, hidden=False, row=None)` | ask for a line of typing: a field on the text box's bottom row, the prompt on the row above (`row=1`: the prompt on row 1 of the box and the field on row 2, say; leave those rows empty in your text). `hidden=True` for passwords: the C64 shows `*` and the server log shows `LINE (hidden)` |
+| `ctx.ask(prompt, max_len=38, hidden=False, row=None)` | ask for a line of typing: a field on the text box's bottom row, the prompt on the row above (`row=1`: the prompt on row 1 of the box and the field on row 2, say; leave those rows empty in your text). `hidden=True` for passwords: the C64 shows `*` and the server log shows `LINE (hidden)`. A prompt longer than the box is wide is word-wrapped onto the rows above the field (with `row`, from that row down, the field under it); what doesn't fit is cut, and the server log says so |
 | `ctx.play("name.sfx")` | play a sound effect from the page folder or `_shared` |
 | `ctx.state` | a dict kept for this visitor while they use the app |
 | `ctx.config` | the app's `config.toml` as a dict (empty if there is none) |
@@ -75,7 +75,7 @@ must be guarded with a `threading.Lock`; see the Mail app or `simplenet_chat.py`
 | `ctx.width`, `ctx.height` | the size of the text area in characters (they change when the page goes full screen or back) |
 | `ctx.fullscreen(on)` | hide (`True`) or show (`False`) the menu |
 | `ctx.is_fullscreen` | `True` in full-screen mode (the menu is hidden) |
-| `ctx.box(x, y, w, h)` | on a full-screen page, move or resize the text box (characters, frame included), e.g. a big box for a lobby and a small one under a game table; `frame=`, `text=`, `style=` too. `ctx.box()` puts back page.toml's box. `ctx.width` and `ctx.height` follow |
+| `ctx.box(x, y, w, h)` | on a full-screen page, move or resize the text box (characters, frame included), e.g. a big box for a lobby and a small one under a game table; `frame=`, `text=`, `style=` too. `ctx.box()` puts back page.toml's box. `ctx.width` and `ctx.height` follow. `ctx.box(hidden=True)`: no text box at all (a module draws the whole screen): no frame, no text, `ctx.ask()` refused until a box comes back (older clients get an invisible 3x3 box) |
 | `ctx.push_text(x, y, text, color)` | change a few characters of the game screen right away, without a reply or a redraw of the text box: for things that tick, like a countdown. Safe from any thread (your own timer, say). The newest pushes win if several pile up |
 | `ctx.arrival` | data another page sent along with `ctx.go(page, data)`, such as a notice's "go there" (which table to sit at); `None` otherwise. Look at it in `enter` (and `resume`) |
 | `ctx.typing` | `True` while an `ask()` is on the visitor's screen |
@@ -84,6 +84,9 @@ must be guarded with a `threading.Lock`; see the Mail app or `simplenet_chat.py`
 | `ctx.module_overlay(name)` | swap a .prg of code into the module's memory, at its own address (see [Swapping code](modules.md#swapping-code-overlays)) |
 | `ctx.load_module(name, ...)`, `ctx.unload_module()` | send or remove a module when the app wants it, see [Apps and modules](#apps-and-modules) |
 | `ctx.module_allowed` | the visitor's answer to "Allow?": `True`, `False`, or `None` if not asked yet |
+| `ctx.modules_state` | this visit's modules: `"on"`, `"off"`, `"unasked"`, or `"none"` (the web client) |
+| `ctx.modules_off()`, `ctx.modules_on()` | modules off for the rest of the visit; or have the client ask "Allow?" again (only the visitor's Y turns them on; their answer wakes the app). `None` if done, else why not. See the Modules page, `pages/47-modules` |
+| `ctx.badge_at(x, y)` | the notice badge somewhere else on this page (pixels from the text screen's top left), while the app has sprites where it would go; `ctx.badge_at()` puts it back |
 | `ctx.computer` | `"c64"`, or `"vic20"` for the VIC-20 client: a 22x23 screen (`ctx.width` 20), text only, `ctx.game` is `None` (see [vic20.md](vic20.md)) |
 | `ctx.web` | `True` for the web client (a browser): `ctx.computer` is `"c64"` and it shows everything a C64 does, but runs no modules |
 | `ctx.send_file(name, data)` | the web client: its browser saves this file (sent with the reply) |
@@ -179,7 +182,7 @@ a new `id`, so they don't inherit the old account's things.
 
 To build your own login screens, use `ctx.login`, `ctx.register` and
 `ctx.logout`, and `ctx.ask(..., hidden=True)` for passwords. The rules
-(name length and characters, password length) are in `simplenet_users.py`:
+(name length and characters, password length) are in `station_users.py`:
 `users.name_problem(name)` and `users.password_problem(password, name)` say
 what is wrong before you ask for the next thing, as the Login page does.
 Accounts are described in [Hosting](hosting.md#user-accounts). Banned
@@ -211,12 +214,12 @@ differently. Write what moderators do to the action log, with a reason, so
 other moderators and owners can see it:
 
 ```python
-import simplenet_admin as admin
+import station_admin as admin
 admin.log(ctx.db, ctx.user, "close table", name, reason)
 ```
 
 The server's own permissions and the rest of the groups' rules are in
-`simplenet_admin.py`.
+`station_admin.py`.
 
 **Reports.** To let visitors report someone from your app (a game's chat,
 say), pass what they typed to the report system; it checks the limits,
@@ -266,10 +269,10 @@ ready (also while its visitor is typing, without losing the typing).
 Whatever you `ctx.show()` can carry the £ colour and reverse codes (see
 "Text" in [pages.md](pages.md)), and so can what visitors type. The server
 works out the colours and reverse when it sends the text. If you cut or line
-up text yourself, use `simplenet_text`, which doesn't count the codes:
+up text yourself, use `station_text`, which doesn't count the codes:
 
 ```python
-import simplenet_text as text
+import station_text as text
 text.length(s)          # characters on screen
 text.fit(s, width)      # cut to width (codes kept)
 text.wrap(s, width)     # lines; a line that carries on keeps its colour
@@ -336,10 +339,10 @@ in menu mode its number takes that space.
 A notice tells someone something wherever they are on the site: new mail,
 a game invite, a mention. They get a badge in the top left corner for a few
 seconds and a short sound, and read it on the notices panel (F4, or its menu
-entry). Send one with `simplenet_notify.py`:
+entry). Send one with `station_notify.py`:
 
 ```python
-import simplenet_notify as notify
+import station_notify as notify
 
 def key(ctx, key):
     if key == "i":
@@ -395,13 +398,13 @@ it). Both run whether or not the visitor is on your page, so don't use
 
 ## Friends and blocking in your app
 
-`simplenet_social.py` holds profiles, friends and blocks (see "Profiles,
+`station_social.py` holds profiles, friends and blocks (see "Profiles,
 friends and blocking" in hosting.md). Anything that lets one visitor reach
 another (a message, an invite, a challenge) should check blocks first, and
 anything that asks the visitor to choose someone should offer friends first:
 
 ```python
-import simplenet_social as social
+import station_social as social
 
 problem = social.may_contact(ctx.db, ctx.user, name)    # None, or a short reason
 if problem:
@@ -426,7 +429,7 @@ Someone's profile picture can be shown in your own full-screen app too
 (4 sprites, 48x42 pixels):
 
 ```python
-import simplenet_pictures as pictures
+import station_pictures as pictures
 choices = social.picture(ctx.db, name)          # None: no picture
 if choices:
     pictures.draw(ctx.game, pictures.compose(choices), x, y, first=0)  # sprites 0-3
@@ -439,14 +442,14 @@ name})`. Mail takes `ctx.go("30-communication/10-mail", {"to": name})` to start 
 
 ## Chat in your app
 
-The chat engine (`simplenet_chat.py`) runs the Chat page's channels and can
+The chat engine (`station_chat.py`) runs the Chat page's channels and can
 give a game its own chat room. A game room never appears in the Chat page's
 channel list; players and spectators reach it only through the game. The
 player who opened the room moderates it (`/kick`, `/mute`, `/ban`...), and
 so do owners and moderators with `chat.mod` or `chat.admin`.
 
 ```python
-import simplenet_chat as chat
+import station_chat as chat
 
 def enter(ctx):
     room = chat.game_room(f"blackjack:{table}", f"Blackjack table {table}",
@@ -573,7 +576,7 @@ the old version carries on for those using it and the new one starts
 fresh. Objects the old code made (a `Table`, say) keep the old code's
 methods until they're replaced, so share the old lock and the old
 collections rather than building new ones beside them. Blackjack and the
-Pet have the hook; the chat's rooms live in `simplenet_chat` and survive
+Pet have the hook; the chat's rooms live in `station_chat` and survive
 anyway.
 
 ## Games
@@ -653,13 +656,18 @@ They can talk:
   module's data area at `offset`; the module's data hook is told after the
   reply. The server checks the bytes fit.
 - `ctx.module_allowed` says whether the visitor allowed modules this visit,
-  so the app can explain what is missing if they said N.
+  so the app can explain what is missing if they said N. (The client asks
+  once, as the visit starts; until then it's `None`.)
 - **A module only when it's wanted:** `ctx.load_module("x.prg", keep=True,
   about="...", away=b"...")` sends a module from the page folder or
   pages/_shared with this reply, instead of one named in page.toml (the
   Doors page sends wide80 only to members who turn the wide screen on).
-  It starts after the reply ("Allow?" the first time in a visit; the
-  answer wakes the app, so `update(ctx)` runs either way). Its data hook
+  It starts after the reply. Before the visitor has answered "Allow?" it
+  waits, and goes with the first reply after their Y (the answer wakes
+  the app, so `update(ctx)` runs either way). Modules that apps load
+  should be listed in their page.toml, `uses_modules = ["x.prg"]` (or be
+  named in app.py as "x.prg"), so the Modules page can say which pages use
+  them. Its data hook
   only hears about data from the next reply on: send that from
   `update(ctx)`, once `ctx.module_name` names it. `keep` keeps it loaded on
   the next pages while they leave its memory free (the notices panel);
@@ -670,7 +678,7 @@ They can talk:
   (`SNV1`).
 
 **Transfers:** `ctx.start_transfer(t)` hands the line to a module that
-moves a file (a `simplenet_transfer` `Download`, `DiskWrite` or `Upload`)
+moves a file (a `station_transfer` `Download`, `DiskWrite` or `Upload`)
 with this reply. Until the module sends `E` the server answers its frames
 instead of reading lines; `t.on_end(result, message)` is called then, and
 the module's `XF END` request reaches `module(ctx, text)`. The Files page

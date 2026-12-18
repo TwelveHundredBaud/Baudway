@@ -1,6 +1,6 @@
 // overlay1.asm - an overlay for the example: the border changes colour.
 // See core.asm. Built for the slot; the server puts it there.
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 #import "overlay.asm"
 
 * = SLOT

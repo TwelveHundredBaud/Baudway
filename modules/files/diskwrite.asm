@@ -1,4 +1,4 @@
-// diskwrite.asm - writes a .d64 disk image to a real disk (SimpleNet module)
+// diskwrite.asm - writes a .d64 disk image to a real disk (Baudway module)
 //
 // The Files page (pages/36-files) sends this with the job: the drive, the
 // format command ("N0:NAME,ID": the image's own name and ID, so the copy
@@ -10,7 +10,7 @@
 //
 //     cd modules/files
 //     java -jar KickAss.jar diskwrite.asm -o ../../pages/50-files/diskwrite.prg
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 
         * = AREA_HIGH
         .byte $53,$4e,$4d,$31   // "SNM1"

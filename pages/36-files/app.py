@@ -8,7 +8,7 @@ can be written to a real disk (W) or saved as a .d64 file (F).
 
 Moving a file is a module's job (modules/files): download.prg, diskwrite.prg
 and upload.prg take over the modem while they work and talk to the server
-in checked frames (simplenet_transfer). Each is sent when first needed;
+in checked frames (station_transfer). Each is sent when first needed;
 its job goes with the next reply (update), and it reports "XF END" when done.
 
 The web client (ctx.web) has no disk drive and runs no modules: a download
@@ -28,12 +28,12 @@ import tomllib
 from datetime import date
 from pathlib import Path
 
-import simplenet_admin as admin
-import simplenet_apps as apps
-import simplenet_doors as doors
-import simplenet_modules as modules
-import simplenet_notify as notify
-import simplenet_transfer as xfer
+import station_admin as admin
+import station_apps as apps
+import station_doors as doors
+import station_modules as modules
+import station_notify as notify
+import station_transfer as xfer
 
 FOLDER = Path(__file__).parent
 FILES = FOLDER / "files"

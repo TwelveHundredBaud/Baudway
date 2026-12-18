@@ -4,7 +4,7 @@ The doors are listed one per file in doors/ (copy doors/_template.toml),
 or as [[door]] entries in config.toml. The list opens with
 Search, Alphabetic and Genre; picking a game shows its info screen, P plays.
 While a door runs it gets the screen: the server keeps a copy of the door's
-terminal (simplenet_doors.Terminal) and sends only what changed, keys go
+terminal (station_doors.Terminal) and sends only what changed, keys go
 straight to the door. <- brings the menu back with the door still running
 (F returns to it); going to another page ends it.
 
@@ -21,11 +21,11 @@ import tomllib
 from datetime import date
 from pathlib import Path
 
-import simplenet_admin as admin
-import simplenet_apps as apps
-import simplenet_doors as doors
-import simplenet_modules as modules
-import simplenet_social as social
+import station_admin as admin
+import station_apps as apps
+import station_doors as doors
+import station_modules as modules
+import station_social as social
 
 FOLDER = Path(__file__).parent
 GAMES = FOLDER / "doors"      # one .toml file per door game

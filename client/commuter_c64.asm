@@ -1,12 +1,12 @@
-// simplenet_client.asm - SimpleNet client for the Commodore 64 (PAL and NTSC)
+// commuter_c64.asm - Baudway Commuter, the client for the Commodore 64 (PAL and NTSC)
 // Modem: ACIA (SwiftLink-style 6551) at $DF80, interrupt = NMI ($DF00 or
 // $DE00 instead: build with -define ACIA_DF00 or ACIA_DE00, see ACIA_BASE)
-// KickAssembler:  java -jar KickAss.jar simplenet_client.asm
+// KickAssembler:  java -jar KickAss.jar commuter_c64.asm
 //
 // "Connect to" screen (at start, after F2, after RUN/STOP):
-//   type a host:port or a phone number, RETURN dials and enters SimpleNet,
+//   type a host:port or a phone number, RETURN dials and goes online,
 //   DEL deletes, F2 cancels dialing. The last address stays for next time.
-// SimpleNet mode:
+// Online mode:
 //   CRSR up / down       = move the menu selection
 //   RETURN               = load the selected page
 //   SPACE / CRSR right   = next screenful of text, CRSR left = previous
@@ -56,15 +56,21 @@
 //                to RAM); rd_text switches the KERNAL off for each read
 //
 // Protocol, C64 -> server: ASCII lines ending in LF:
-//   HELLO PAL | HELLO NTSC,  GET n,  QUIT
+//   HELLO PAL V2 | HELLO NTSC V2 (V2: this client asks "Allow?" when the
+//   server's 'A' says so, pages help with HELP n, knows prompts on several
+//   rows and a hidden text box),  GET n,  QUIT
 //   KEY n (a key for the page's app, PETSCII code), LINE text, CANCEL
 //   (the answer to an input request, or RUN/STOP), POLL (fetch an update
 //   after an 'N' notification), MENU (<- on a page without a menu),
-//   HELP (F1: get the help text), NOTICES (F4: the notices panel),
+//   HELP n (F1: screen n of the help text, from 0; F1 again: n + 1),
+//   NOTICES (F4: the notices panel),
 //   ALLOW Y | ALLOW N (the visitor's answer to "Allow?" for modules; no reply),
 //   MOD text (from a module, through the REQUEST service; reply as for KEY),
 //   PING (every ~2 minutes while idle, so the server's idle timeout only
 //   catches lines that went dead; no reply)
+//   After HELLO, each command goes out as one letter (the server takes the
+//   long words too): G GET, Q QUIT, K KEY, L LINE, C CANCEL, P POLL,
+//   B MENU, H HELP, N NOTICES, A ALLOW, M MOD, Z PING (docs/protocol.md)
 // Protocol, server -> C64: type (1 byte), length (2 bytes LE), payload
 //   'L' layout: see the L_* offsets below (frame characters at L_FRAMES,
 //               dividers at L_BDIV1/2), then the menu items, each exactly
@@ -77,11 +83,14 @@
 //               play = 0 means "stop the music" (no data follows).
 //   'B' background: flag (0 = none), 1000 screen codes, 1000 colours,
 //               tile count, then (character number, 8 bytes) per tile.
-//   'A' app:    flags (bit 0: send unused keys to the server as KEY n), then
-//               optionally lines for the "Allow?" screen explaining the module
-//               (zero-terminated ASCII lines, $FF at the end).
+//   'A' app:    flags (bit 0: send unused keys to the server as KEY n; bits
+//               1-2, acted on once after the reply: 1 ask "Allow?" if not
+//               asked this visit, 2 modules off for the visit, 3 ask again),
+//               then optionally lines for the "Allow?" screen (zero-terminated
+//               ASCII lines, $FF at the end).
 //   'I' input request: field x, y, width, max length, colour, prompt x, y,
-//               prompt length, prompt (screen codes). The visitor types a line;
+//               prompt length, prompt (screen codes; past the field's width
+//               it goes on from x on the next row). The visitor types a line;
 //               RETURN sends LINE text, RUN/STOP sends CANCEL. Bit 7 of the
 //               max length: hidden typing (passwords), shown as "*".
 //   'N' notification: no payload. The page has news (e.g. a chat message);
@@ -100,12 +109,14 @@
 //   'X' sound effect: frames of  n, then n x (SID register, value);  $FF ends.
 //               One frame is played per interrupt.
 //   'T' text:   line count (1 byte), then lines of exactly (box w - 2) screen codes.
-//               Always the last message of a reply.
+//               Always the last message of a reply. (Box width 0 in the
+//               layout: no box and no text: a module has the screen.)
 //   'C' module: load address (2 bytes LE), then the module (a KickAssembler
 //               .prg without its 2-byte load address). It must lie inside one
 //               loan area; it owns the rest of that area. Empty payload: remove
 //               the module. Started after the reply, once the visitor has said
-//               Y to "Allow?" (asked once per visit). See modules/ for authors.
+//               Y to "Allow?" (the client's own question, once per visit; the
+//               server can turn modules off, never on). See modules/ for authors.
 //   'E' module part: address (2 bytes LE), then more of the module in
 //               another loan area (whose rest it owns too). Only straight
 //               after its 'C', in the same reply; up to two.
@@ -136,8 +147,8 @@
 // GeoRAM-style RAM expansions put their memory window.)
 // The address shown on the "Connect to" screen at start, also chosen when
 // building (a KickAssembler command-line variable, no file to edit):
-//   java -jar KickAss.jar simplenet_client.asm :server=bbs.example.com:6400
-//   java -jar KickAss.jar simplenet_client.asm :server=""          (an empty box)
+//   java -jar KickAss.jar commuter_c64.asm :server=bbs.example.com:6400
+//   java -jar KickAss.jar commuter_c64.asm :server=""          (an empty box)
 // Without it: 127.0.0.1:6400.
 .var DEFAULT_SERVER = "127.0.0.1:6400"
 .if (cmdLineVars.containsKey("server")) {
@@ -172,28 +183,6 @@
 
 .label MUSIC_START  = $1000
 .label RELOC_START  = $3000     // where the second code block runs
-.label CONNECT_SCREEN = RELOC_START     // its jump table (see reloc_src)
-.label SHOW_HELP    = RELOC_START+3
-.label GFX_INIT     = RELOC_START+6
-.label APPLY_BG     = RELOC_START+9
-.label DRAW_BG      = RELOC_START+12
-.label TX_DEC       = RELOC_START+15
-.label SHOW_PICTURE = RELOC_START+18
-.label SEND_KEY     = RELOC_START+21
-.label INPUT_MODE   = RELOC_START+24
-.label draw_menu    = RELOC_START+27   // scrolling menu
-.label CHECK_PUSH   = RELOC_START+30
-.label SEND_MENU    = RELOC_START+33
-.label RUN_SCRIPT   = RELOC_START+36
-.label SET_SFX_SRC  = RELOC_START+39
-.label GLIDE_TICK   = RELOC_START+42
-.label MC_OFF       = RELOC_START+45
-.label MOD_RECV     = RELOC_START+48   // 'C' / 'D' / 'E' arriving (jumped to from recv_msg)
-.label MOD_GUARD    = RELOC_START+51   // a message is about to overwrite a buffer
-.label MOD_ACT      = RELOC_START+54   // after a reply: start / tell / redraw the module
-.label REDRAW_ALL   = RELOC_START+57   // frames, menu, text, then the module's redraw
-.label SEND_NOTICES = RELOC_START+60   // F4: "NOTICES", then the reply
-.label DIVIDERS     = RELOC_START+63   // the text box's lines across (after its text)
 .label MUSIC_END_PAGE = $30     // music must end below $3000
 .label text_buf     = $e000     // 'T' payload, up to $FEFF (RAM under the KERNAL: read with rd_text)
 .label rx_buf       = $c000     // 256-byte receive ring buffer (page aligned)
@@ -245,10 +234,12 @@
 .label MSG_MODDATA  = $44       // 'D'
 .label MSG_MODPART  = $45       // 'E': another part of the module, in another area
 
-// Modules (see modules/simplenet_module.asm, which must match these)
+// Modules (see modules/station_module.asm, which must match these)
 .label MOD_API      = $3FEE     // module services: 6 jumps, ending at $3FFF
 .label MOD_COVERED  = MOD_API-2 // nonzero while help, a picture or "Allow?" covers the page
 .label MOD_ACIA     = MOD_API-4 // the modem's address (ACIA_BASE), for modules that read it
+.label MOD_TEXTCOL  = MOD_API-5 // a colour module sets this (version 3): it paints all the
+                                // text's colours, so the client draws text in the background colour
 .label MOD_AREAS    = 6         // loan areas, see area_first
 
 // Offsets into the layout payload
@@ -319,13 +310,13 @@ start:
         tsx
         stx saved_sp
         jsr hw_init             // (first: the NMI handler is in place before
-        jsr GFX_INIT            // font_from_rom switches the modem's IRQ on)
-        jmp CONNECT_SCREEN
+        jsr gfx_init            // font_from_rom switches the modem's IRQ on)
+        jmp connect_screen
 
 // ---------------------------------------------------------------
-// SimpleNet mode
+// Online mode
 // ---------------------------------------------------------------
-enter_simplenet:
+enter_station:
         jsr rx_flush            // drop the rest of the modem's CONNECT line
         lda #0
         sta sel
@@ -345,20 +336,20 @@ es_send:
         jsr fetch_text
 
 ui_loop:
-        jsr CHECK_PUSH          // notifications from the server
+        jsr check_push          // notifications from the server
         jsr GETIN
         beq ui_loop
         cmp #KEY_F1
         bne !+
-        jsr SHOW_HELP           // help, then redraw everything
-        jsr REDRAW_ALL
+        jsr fetch_help           // help, then redraw everything
+        jsr redraw_all
         jmp ui_loop
 !:      cmp #KEY_F2
         bne !+
-        jmp CONNECT_SCREEN      // hangs up first (see there)
+        jmp connect_screen      // hangs up first (see there)
 !:      cmp #KEY_F4
         bne !+
-        jsr SEND_NOTICES        // the notices panel (the server remembers
+        jsr send_notices        // the notices panel (the server remembers
         jmp ui_loop             // where you were)
 !:      jsr mod_key             // a module gets the other keys first
         bcs ui_loop
@@ -366,7 +357,7 @@ ui_loop:
         bne ui_menu
         cmp #KEY_BACK           // <- always brings the menu back
         bne !+
-        jsr SEND_MENU
+        jsr send_menu
         jmp ui_loop
 !:      ldx app_keys            // an app gets all other keys
         bne ui_app
@@ -397,7 +388,7 @@ ui_next:
 !:      ldx app_keys            // anything else goes to the page's app, if any
         beq !+
 ui_app:
-        jsr SEND_KEY
+        jsr send_key
 !:      jmp ui_loop
 
 menu_down:
@@ -448,12 +439,12 @@ pp_done:
 // fetch_text: send "GET <sel>" and handle the reply up to the text
 // ---------------------------------------------------------------
 fetch_text:
-        jsr MC_OFF              // a game's multicolour tiles end with its page
+        jsr mc_off              // a game's multicolour tiles end with its page
         ldx #<get_str
         ldy #>get_str
         jsr tx_str
         lda sel                 // as decimal
-        jsr TX_DEC
+        jsr tx_dec
         lda #10
         jsr tx_byte
         lda #MSG_TEXT
@@ -473,10 +464,12 @@ handle_msgs:
 hm_loop:
         jsr recv_msg
         lda msg_type
-        cmp #MSG_APP            // app settings: just remember them
-        bne !+
-        ldx app_buf
-        stx app_keys
+        cmp #MSG_APP            // app settings: remember bit 0 (keys to the app);
+        bne !+                  // bits 1-2 are for mod_act (modules on/off)
+        lda app_buf
+        and #1
+        sta app_keys
+        lda msg_type
 !:      cmp #MSG_NOTIFY         // notification: poll when idle
         bne !+
         ldx msg_len             // (with a payload: it only ends a pushed
@@ -514,7 +507,7 @@ hm_act:
         sta need_draw
         lsr got                 // bit 0: background
         bcc !+
-        jsr APPLY_BG
+        jsr apply_bg
 !:      lsr got                 // bit 1: layout
         bcc !+
         jsr apply_layout
@@ -526,7 +519,7 @@ hm_act:
         jsr sfx_start
 !:      lsr got                 // bit 4: picture (waits for a key)
         bcc !+
-        jsr SHOW_PICTURE
+        jsr show_picture
 !:      lda need_draw
         beq !+
         jsr draw_screen
@@ -543,17 +536,17 @@ hm_act:
         lda #0
         sta top_line
         jsr draw_page
-!:      jsr MOD_ACT             // module: start it ("Allow?"), data, redraw
+!:      jsr mod_act             // module: start it ("Allow?"), data, redraw
         lda got_game            // game script
         beq !+
-        jsr RUN_SCRIPT
+        jsr run_script
 !:      lsr got                 // bit 6: input request (types, then waits again)
         bcc !+
-        jmp INPUT_MODE
+        jmp input_mode
 !:      rts
 
 apply_layout:
-        jsr MC_OFF
+        jsr mc_off
         jsr setup_layout
         lda #0                  // a new menu: shown from its top (draw_menu
         sta menu_top            // scrolls to the highlight; "< Back" stays in view)
@@ -630,7 +623,7 @@ rm_other:
         beq rm_mod
         cmp #MSG_MODPART
         bne !+
-rm_mod: jmp MOD_RECV            // (returns through rm_loop)
+rm_mod: jmp mod_recv            // (returns through rm_loop)
 !:      cmp #MSG_SFX
         bne !+
         ldx #0
@@ -653,7 +646,7 @@ rm_found:
         sta ptr+1
         lda end_tab,x
         sta end_page
-        jsr MOD_GUARD           // a module in the way is stopped first
+        jsr mod_guard           // a module in the way is stopped first
 
 rm_loop:                        // (per byte: kept short, see nmi_handler)
         lda cnt_lo
@@ -727,7 +720,7 @@ sfx_start:                      // 'X' message: play sfx_buf
         lda #<sfx_buf
         ldx #>sfx_buf
 sfx_play:                       // A/X = address of an effect
-        jsr SET_SFX_SRC         // (stops the effect playing now)
+        jsr set_sfx_src         // (stops the effect playing now)
         lda music_on            // no tune setting the volume: do it ourselves
         bne !+
         lda #$0f
@@ -751,7 +744,7 @@ irq_hook:
         jsr hk_frame
 !:      lda glide_on            // sprites gliding (game scripts)
         beq !+
-        jsr GLIDE_TICK
+        jsr glide_tick
 !:      lda music_on
         beq ih_sfx
         lda ptr                 // tunes often use $fb-$fe too
@@ -834,10 +827,12 @@ draw_screen:
         sta BG_COLOR
         lda has_bg
         beq !+
-        jsr DRAW_BG             // the page's background picture
+        jsr draw_bg             // the page's background picture
         jmp ds_frames
 !:      jsr clear_screen
 ds_frames:
+        ldx L_BW                // width 0: the text box is hidden (a module
+        beq ds_nobox            // has the screen)
         ldx #5                  // x, y, w, h, style, frame colour
 ds_box:
         lda L_BX,x
@@ -846,6 +841,7 @@ ds_box:
         bpl ds_box
         ldx #0                  // the box's frame characters
         jsr draw_frame
+ds_nobox:
         ldx L_MW                // width 0: no menu on this page
         bne !+
         rts
@@ -946,13 +942,16 @@ fr_end:
         jmp plot
 
 
-// draw_menu lives in the $3000 block (DRAW_MENU)
+// draw_menu lives in the $3000 block
 
 // ---------------------------------------------------------------
 // draw_page: box_ih lines starting at top_line, blanks past the end
 // ---------------------------------------------------------------
 draw_page:
-        lda #<(text_buf+1)
+        lda L_BW                // a hidden box: no text
+        bne !+
+        rts
+!:      lda #<(text_buf+1)
         sta ptr
         lda #>(text_buf+1)
         sta ptr+1
@@ -969,7 +968,10 @@ dp_mul:
         bne dp_mul
 dp_start:
         lda L_BTEXT
-        sta cur_color
+        ldx MOD_TEXTCOL         // a colour module paints the text's colours
+        beq !+                  // itself (all of them): draw it in the background
+        lda L_BG                // colour, so it never shows white first
+!:      sta cur_color
         ldx L_BY
         inx
         stx row
@@ -1014,7 +1016,7 @@ dp_next:
         inc row
         dec count
         bne dp_row
-        jsr DIVIDERS            // lines across the box go over the text
+        jsr dividers            // lines across the box go over the text
         // fall through
 
 // draw_more: "more" in the bottom frame when more text follows
@@ -1112,7 +1114,7 @@ hw_init:
         sta rx_tail
         sta music_on
         sta sfx_on
-        ldx #rx_busy - mod_state // module variables and the modem drain's flag:
+        ldx #help_n - mod_state // module variables, the modem drain's flag...:
 !:      sta mod_state,x         // RAM here holds leftovers at power-up
         dex
         bpl !-
@@ -1275,7 +1277,7 @@ rx_wait:
         lda SHFLAG
         lsr                     // bit 0: SHIFT
         bcc rw_get
-        jmp CONNECT_SCREEN      // resets the stack and hangs up
+        jmp connect_screen      // resets the stack and hangs up
 rw_get:
         jsr rx_get
         bcs rx_wait
@@ -1367,17 +1369,17 @@ default_addr:                               // shown on the "Connect to" screen 
 hello_str:
         .text "HELLO "
         .byte 0
-pal_str:
-        .text "PAL"
-        .byte 10, 0
+pal_str:                                    // (V2: this client asks "Allow?" once at
+        .text "PAL V2"                      // the start of a visit, HELP n... see the
+        .byte 10, 0                         // top of this file)
 ntsc_str:
-        .text "NTSC"
+        .text "NTSC V2"
         .byte 10, 0
 get_str:
-        .text "GET "
+        .text "G "
         .byte 0
 quit_str:
-        .text "QUIT"
+        .text "Q"
         .byte 10, 0
 
 .errorif * > MUSIC_START, "Main client code has grown into the music area at $1000"
@@ -1385,32 +1387,10 @@ quit_str:
 // ===============================================================
 // Second code block. Stored here in the program file, copied to
 // $3000 at start, and run from there (music loads over this spot).
-// Main code reaches it only through the jump table at its start.
+// Main code calls its routines by name, at their $3000-block addresses.
 // ===============================================================
 reloc_src:
 .pseudopc RELOC_START {
-        jmp connect_screen      // $3000 = CONNECT_SCREEN
-        jmp fetch_help          // $3003 = SHOW_HELP (the site's help, from the server)
-        jmp gfx_init            // $3006 = GFX_INIT
-        jmp apply_bg            // $3009 = APPLY_BG
-        jmp draw_bg             // $300C = DRAW_BG
-        jmp tx_dec              // $300F = TX_DEC
-        jmp show_picture        // $3012 = SHOW_PICTURE
-        jmp send_key            // $3015 = SEND_KEY
-        jmp input_mode          // $3018 = INPUT_MODE
-        jmp draw_menu_r         // $301B = draw_menu
-        jmp check_push          // $301E = CHECK_PUSH
-        jmp send_menu           // $3021 = SEND_MENU
-        jmp run_script          // $3024 = RUN_SCRIPT
-        jmp set_sfx_src         // $3027 = SET_SFX_SRC
-        jmp glide_tick          // $302A = GLIDE_TICK
-        jmp mc_off              // $302D = MC_OFF
-        jmp mod_recv            // $3030 = MOD_RECV
-        jmp mod_guard           // $3033 = MOD_GUARD
-        jmp mod_act             // $3036 = MOD_ACT
-        jmp redraw_all          // $3039 = REDRAW_ALL
-        jmp send_notices        // $303C = SEND_NOTICES
-        jmp dividers            // $303F = DIVIDERS
 
 // ---------------------------------------------------------------
 // connect_screen: the "Connect to" screen. Every disconnect and
@@ -1549,7 +1529,7 @@ cd_cmp:
         sta online
         jmp cs_key              // the reply stays on screen; edit or try again
 cd_ok:
-        jmp enter_simplenet
+        jmp enter_station
 cd_next:
         lda tmp
         clc
@@ -1664,11 +1644,17 @@ a2s_at:
 // fetch_help: F1 while connected. The server sends the help text (its
 // help.txt, or the page's own) as an 'H' message into the game-script
 // buffer, which is free by now (scripts run as soon as they arrive).
-// F1 again asks for the next page (the server knows which).
+// F1 again asks for the next page: "HELP 0" for the first, then HELP 1,
+// 2...; the server wraps round after the last one.
 fetch_help:
+        lda #0
+        sta help_n
+fh_next:
         ldx #<help_str
         ldy #>help_str
         jsr tx_str
+        lda help_n
+        jsr tx_dec
         lda #10
         jsr tx_byte
         lda #MSG_HELP
@@ -1677,8 +1663,10 @@ fetch_help:
         ldy #>gs_buf
         jsr show_help_at
         cpx #KEY_F1
-        beq fetch_help
-        rts
+        bne !+
+        inc help_n
+        bne fh_next             // (always)
+!:      rts
 
 // show_help_at: X/Y = help text (zero-terminated ASCII lines, $FF at the
 // end), shown full screen until a key is pressed (X = the key)
@@ -1720,21 +1708,19 @@ sh_line:
         lda row
         jsr print_line
         inc row
-        lda ptr                 // next string: ptr + length + 1
-        sec
-        adc plen
+        ldy plen                // next string: ptr + length + 1
+        iny
+        lda (ptr),y
+        cmp #$ff                // end of the help text
+        beq sh_end
+        tya
+        clc
+        adc ptr
         tax
         lda ptr+1
         adc #0
         tay
-        stx ptr
-        sty ptr+1
-        ldy #0
-        lda (ptr),y
-        cmp #$ff                // end of the help text
-        beq sh_end
-        ldy ptr+1
-        jmp sh_line
+        bne sh_line             // (always: the text isn't in page 0)
 sh_end: rts
 
 // ---------------------------------------------------------------
@@ -2414,11 +2400,11 @@ mc_off:
         rts
 
 // ---------------------------------------------------------------
-// draw_menu_r: the menu's visible rows, scrolled so the selection
+// draw_menu: the menu's visible rows, scrolled so the selection
 // shows; the selected item reversed in L_MHI. An up arrow / "v" on the
 // frame's right edge means more items above / below.
 // ---------------------------------------------------------------
-draw_menu_r:
+draw_menu:
         lda L_MW                // width 0: no menu on this page
         bne !+
         rts
@@ -2700,20 +2686,33 @@ im_cancel:
         jsr tx_str
         jmp send_lf_wait
 
-// im_prompt: the input request's prompt
+// im_prompt: the input request's prompt, from INP_PY down: a row of up to
+// the field's width each (a long prompt comes word-wrapped onto several
+// rows, padded with spaces)
 im_prompt:
         lda INP_COLOR
         sta cur_color
-        ldx INP_PY
+        lda INP_PY
+        sta row
+        ldx #0
+ip_row: stx idx
+        ldx row
         lda INP_PX
         jsr set_pos
+        ldx idx
         ldy #0
-!:      cpy INP_PLEN
+!:      cpx INP_PLEN
         beq !+
-        lda INP_PROMPT,y
+        cpy INP_W
+        beq ip_next
+        lda INP_PROMPT,x
         jsr plot
+        inx
         iny
         bne !-
+ip_next:
+        inc row
+        bne ip_row              // (always)
 !:      rts
 
 // ---------------------------------------------------------------
@@ -2874,27 +2873,27 @@ wake_str:     .byte 13
               .byte 13, 0
 atdt_str:     .text "ATDT "
               .byte 0
-key_str:      .text "KEY "
+key_str:      .text "K "
               .byte 0
-line_str:     .text "LINE "
+line_str:     .text "L "
               .byte 0
-cancel_str:   .text "CANCEL"
+cancel_str:   .text "C"
               .byte 0
-poll_str:     .text "POLL"
+poll_str:     .text "P"
               .byte 0
-help_str:     .text "HELP"
+help_str:     .text "H "
               .byte 0
-menu_str:     .text "MENU"
+menu_str:     .text "B"
               .byte 0
-notices_str:  .text "NOTICES"
+notices_str:  .text "N"
               .byte 0
-ping_str:     .text "PING"
+ping_str:     .text "Z"
               .byte 0
-allow_str:    .text "ALLOW "
+allow_str:    .text "A "
               .byte 0
-mod_str:      .text "MOD "
+mod_str:      .text "M "
               .byte 0
-title_txt:    .text "SimpleNet"
+title_txt:    .text "Commuter"
               .byte 0
 prompt_txt:   .text "Connect to (address or phone number):"
               .byte 0
@@ -2914,7 +2913,7 @@ modem_replies:
 // into one of the loan areas below, started after the visitor says Y
 // to "Allow?" (asked once per visit), and stopped when the server
 // removes it, a message needs its memory, or the visit ends.
-// Header at its load address (see modules/simplenet_module.asm):
+// Header at its load address (see modules/station_module.asm):
 //   +0 "SNM1"   +4 jmp init    +7 jmp stop    +10 jmp frame
 //   +13 jmp key +16 jmp data   +19 jmp redraw +22 data start, end
 // ===============================================================
@@ -3171,6 +3170,7 @@ mod_kill:
         tax
         stx d_addr+1
         stx mod_state           // frame hook off first
+        stx MOD_TEXTCOL         // (the client draws the text's colour again)
         pla
         asl                     // carry set: it was running
         bcc mg_done
@@ -3188,6 +3188,25 @@ mod_kill:
 // block and then gets its redraw call.
 // ---------------------------------------------------------------
 mod_act:
+        lda app_buf             // bits 1-2 of the 'A' flags: the server about
+        and #6                  // modules (once: cleared here)
+        beq ma_mod
+        tax
+        eor app_buf
+        sta app_buf
+        cpx #4
+        beq ma_off
+        bcc !+
+        lda #0                  // 6: ask again (to turn them back on: only
+        sta mod_allow           // the visitor's Y does that)
+!:      lda mod_allow           // 2: ask, if not asked yet this visit
+        bne ma_mod
+        jsr mod_ask
+        jmp ma_mod
+ma_off: lda #2                  // 4: off for the rest of the visit
+        sta mod_allow           // (the server may do that; a Y is needed again)
+        jsr mod_kill
+ma_mod:
         lda mod_state
         cmp #$40
         bne ma_run
@@ -3296,8 +3315,9 @@ api_request:                    // X/Y = text: "MOD text", then the reply
         jmp send_lf_wait
 
 // dividers: the text box's lines across (L_BDIV1, L_BDIV2), drawn after
-// its text (DIVIDERS, from draw_page)
+// its text (dividers, from draw_page)
 dividers:
+        jsr textcol
         lda L_BDIV1
         jsr divider
         lda L_BDIV2
@@ -3323,24 +3343,36 @@ divider:
 dv_done:
         rts
 
+// textcol: after draw_page (from dividers): a colour module that paints all
+// the text's colours does so now (paging included)
+textcol:
+        lda MOD_TEXTCOL
+        beq dv_done
+        bit mod_state
+        bpl dv_done
+        lda MOD_COVERED
+        bne dv_done
+        jmp hk_redraw
+
 ask_txt:
-        .text "This site wants to run a program"
+        .text "This site may run programs (modules)"
         .byte 0
-        .text "(a module) on your C64."
+        .text "on your C64."
         .byte 0, 0, $ff
 allow_txt:
-        .text "Allow it for this visit? (Y/N)"
+        .text "Allow modules for this visit? (Y/N)"
         .byte 0, $ff
 
 // ---------------------------------------------------------------
-// Module services at fixed addresses (modules/simplenet_module.asm)
+// Module services at fixed addresses (modules/station_module.asm)
 // ---------------------------------------------------------------
-.errorif * > MOD_ACIA, "The $3000 block has grown into the module services"
-        .fill MOD_ACIA - *, 0
+.errorif * > MOD_TEXTCOL, "The $3000 block has grown into the module services"
+        .fill MOD_TEXTCOL - *, 0
+        .byte 0                 // MOD_TEXTCOL: a colour module paints all the text's colours
         .word ACIA_BASE         // MOD_ACIA: where the modem is ($DF80, $DF00 or $DE00)
 mod_covered_byte:
         .byte 0                 // MOD_COVERED
-        .byte 2                 // MOD_API-1: services version (2: MOD_ACIA)
+        .byte 3                 // MOD_API-1: services version (2: MOD_ACIA, 3: MOD_TEXTCOL)
         jmp acia_drain          // MOD_API+0  ACIA_DRAIN
         jmp api_nmi_on          // MOD_API+3  NMI_ON
         jmp api_nmi_off         // MOD_API+6  NMI_OFF
@@ -3350,6 +3382,7 @@ mod_covered_byte:
 }
 reloc_src_end:
 .errorif RELOC_START + (reloc_src_end - reloc_src) != $4000, "Second code block must end exactly at $3FFF (module services)"
+
 
 // ---------------------------------------------------------------
 // Variables ($C500, not saved in the program file)
@@ -3451,6 +3484,7 @@ d_addr:     .word 0     // last 'D' block (high byte 0: none)
 d_len:      .byte 0
 dbg_rx:     .byte 0     // DEBUG_RX: the border colour to keep showing (0: none)
 rx_busy:    .byte 0     // acia_drain is taking a byte (see there)
-                        // (mod_state..rx_busy are cleared by hw_init: keep them together)
+help_n:     .byte 0     // the help page F1 asks for (HELP n)
+                        // (mod_state..help_n are cleared by hw_init: keep them together)
 .errorif * > $c600, "Variables have grown past $C5FF"
 .errorif rx_head != $c500 || rx_buf != $c000, "Modules expect rx_head at $C500, rx_buf at $C000"

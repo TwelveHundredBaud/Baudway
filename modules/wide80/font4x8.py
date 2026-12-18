@@ -3,7 +3,7 @@
 Each character is 8 rows of 4 pixels ('#' on). Letters use the left three
 columns so neighbours don't touch; lines and blocks use all four so boxes
 join up. Codes 32-126 are ASCII; 0-31 and 127 are the graphics below (the
-server's simplenet_doors.WIDE_GRAPHICS maps Unicode to them). Run:
+server's station_doors.WIDE_GRAPHICS maps Unicode to them). Run:
     python3 font4x8.py > font.asm
 """
 G = {}

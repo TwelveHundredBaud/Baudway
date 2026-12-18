@@ -33,7 +33,7 @@ doors/nodes/
 doors/dos/drive_x/*
 !doors/dos/drive_x/.keep
 !doors/dos/drive_x/HUMBUG/
-# Usurper (GPL) comes with SimpleNet; the game it makes when it's set up
+# Usurper (GPL) comes with Baudway; the game it makes when it's set up
 # (players, news, mail, the sysop's settings) stays on each server
 !doors/dos/drive_x/USURPER/
 doors/dos/drive_x/USURPER/DATA/
@@ -52,3 +52,9 @@ release/
 
 # Your own copies of the build scripts (with your server's address): my_*
 tools/my_*
+
+# Claude output folder
+Claude outputs/
+
+# Personal to-do list (not part of the project)
+KNOWN_ISSUES.md

@@ -1,4 +1,4 @@
-// Made by tools/make_web_font.py: SimpleNet's own 8x8 font, screen codes
+// Made by tools/make_web_font.py: Baudway's own 8x8 font, screen codes
 // 0-255 (upper/lower case set; 128-255 reversed), and the 80-column
 // screen's 4x8 font (from modules/wide80/font4x8.py, pixels in the high
 // nybble). Edit the scripts, not this.

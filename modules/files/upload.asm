@@ -1,4 +1,4 @@
-// upload.asm - sends a file from a disk to the Files page (SimpleNet module)
+// upload.asm - sends a file from a disk to the Files page (Baudway module)
 //
 // The Files page (pages/36-files) sends this with the job: the drive and
 // the file's name (as a program, "0:NAME,P,R"; if the drive says it isn't
@@ -9,7 +9,7 @@
 //
 //     cd modules/files
 //     java -jar KickAss.jar upload.asm -o ../../pages/50-files/upload.prg
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 
         * = AREA_HIGH
         .byte $53,$4e,$4d,$31   // "SNM1"

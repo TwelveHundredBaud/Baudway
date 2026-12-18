@@ -7,7 +7,7 @@ call number, the name, the "where you are" line from the caller's profile
 (the newest `keep`; the numbers carry on), made automatically.
 
 on_login() below is called by the server when someone logs in (see
-simplenet_notify.at_login): that's where calls are counted.
+station_notify.at_login): that's where calls are counted.
 
 Keys: CRSR up/down (or + and -) scroll, <- the menu. As one of the intro's
 screens (site.toml [intro] pages) any key goes on and Q skips to the menu.
@@ -17,9 +17,9 @@ import tomllib
 from datetime import datetime, timedelta
 from pathlib import Path
 
-import simplenet_apps as apps
-import simplenet_social as social
-import simplenet_text as rich
+import station_apps as apps
+import station_social as social
+import station_text as rich
 
 FOLDER = Path(__file__).parent
 

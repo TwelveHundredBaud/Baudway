@@ -13,7 +13,7 @@ when it needs you, with "go there" back to this page. That stops when you
 log out or hang up (or from the notices panel).
 
 The C64 sees it as a double-size multicolour sprite; the VIC-20 as PETSCII
-block art (simplenet_text.petscii), both drawn below.
+block art (station_text.petscii), both drawn below.
 """
 import math
 import threading
@@ -21,10 +21,10 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-import simplenet_admin as admin
-import simplenet_apps as apps
-import simplenet_notify as notify
-import simplenet_text as text
+import station_admin as admin
+import station_apps as apps
+import station_notify as notify
+import station_text as text
 
 FOLDER = Path(__file__).parent
 PAGE = admin.page_key(FOLDER)

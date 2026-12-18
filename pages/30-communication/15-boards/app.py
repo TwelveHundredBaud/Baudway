@@ -7,7 +7,7 @@ on each); settings are in config.toml. Threads and posts are kept in MariaDB
 Reading: one post per screen. SPACE (or RETURN) reads on: the rest of a
 long post a screenful at a time, then the next post; the server only sends
 the part being read. Posts can use the £ colour and reverse codes
-(simplenet_text.py).
+(station_text.py).
 
 Keys (also in help.txt; ? on a post lists them):
     boards, threads   CRSR up/down and RETURN (1-9 in menu mode);
@@ -39,11 +39,11 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 
-import simplenet_admin as admin
-import simplenet_apps as apps
-import simplenet_notify as notify
-import simplenet_social as social
-import simplenet_text as rich
+import station_admin as admin
+import station_apps as apps
+import station_notify as notify
+import station_social as social
+import station_text as rich
 
 RESUME = True                # V (a profile) and back: carry on where you were
 PERMISSIONS = {"boards.mod": "Moderate the message boards (delete posts; lock, pin, "
@@ -250,7 +250,7 @@ def _mark_all_read(ctx, board=None):
 
 
 def notices_at_login(db, user_id, name):
-    """simplenet_notify.py: threads you posted in that have new replies."""
+    """station_notify.py: threads you posted in that have new replies."""
     with db.cursor() as cur:
         cur.execute("SHOW TABLES LIKE 'board_threads'")
         if not cur.fetchone():

@@ -1,6 +1,6 @@
 // overlay2.asm - another overlay for the example: a spinning character in
 // the top-right corner of the screen. See core.asm.
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 #import "overlay.asm"
 
 * = SLOT

@@ -56,6 +56,7 @@ sound = "click.sfx"
 background_image = "space.png"     # or "none"
 picture = "photo.png"              # or "none"
 picture_background = "blue"
+picture_loading = "Image loading..."   # the page's text while the picture arrives
 fullscreen = true
 sprite_mc1 = "black"
 sprite_mc2 = "white"
@@ -95,7 +96,7 @@ folder is their help (20 characters a line).
   and the box shows "more" in its bottom frame while more text follows.
 
 **Colour and reverse.** Text can carry codes that start with the £ key, the
-same codes visitors type in posts and mail (`simplenet_text.py`):
+same codes visitors type in posts and mail (`station_text.py`):
 
 | Code | Gives | Like on the C64 |
 |---|---|---|
@@ -179,6 +180,12 @@ and the line on row 1). `[fullscreen_box]` takes `dividers` too. They're
 used whenever the page's text has no `===` lines; `===` is the better choice
 when the text can wrap differently (menu mode and full-screen mode have
 different widths) or when an app shows different screens.
+
+Text longer than the box: the C64 pages through it a screenful at a time,
+and fixed lines stay where they are. So every screenful starts with the
+same rows down to the last fixed line (the header, and the empty row under
+it), and the rest of the text follows under them. (`===` lines in text
+longer than the box are plain lines, not joined to the frame.)
 
 Screen codes are what the C64 puts in screen memory, not PETSCII: 0x40 ─,
 0x5D │, 0x70 ┌, 0x6E ┐, 0x6D └, 0x7D ┘, 0x6B ├, 0x73 ┤, 0xA0 a solid block,
@@ -265,7 +272,17 @@ page folder, or `picture = "photo.png"`. `picture = "none"` turns it off.
   background colour is the most common one unless you set
   `picture_background = "blue"`. Extra colours in a block become the nearest
   of the ones allowed.
-- About 10 KB to send: roughly 3 seconds at 38400 baud.
+- About 10 KB to send: roughly 3 seconds at 38400 baud. Meanwhile a line
+  can show in the middle of the text box: `picture_loading = "Image
+  loading..."` in page.toml (or for every picture page, `[screen]
+  picture_loading` in site.toml; empty: none). The server sends the page
+  with that as its text first, and the picture and the real text a moment
+  later (the client asks for them by itself), so every client shows it.
+  Then the picture; the page comes back after a key, as before.
+- Pictures drawn in another common C64 palette (Pepto, VICE's, CCS64,
+  Community Colors) keep their colours: a colour that is exactly one of
+  those palettes' is that colour; only other colours are matched to the
+  nearest (in the Colodore palette).
 
 A page with a picture can't have a module in the picture memory area
 (see [Modules on a page](#modules-on-a-page)).
@@ -409,8 +426,9 @@ update live and draw games. See [Writing apps](apps.md).
 
 A module is a small machine-code program the page sends to the C64, for
 things the client can't do by itself (the first one plays sampled sound).
-The visitor is asked "Allow?" once per visit; after Y the module runs until
-they leave the page.
+The visitor is asked "Allow?" once per visit, as it starts; after Y the
+module runs until they leave the page. Visitors can see every module and
+turn them off (or back on) on the Modules page (`pages/47-modules`).
 
 ```toml
 music = "none"                  # (for the sample player: see below)
@@ -419,17 +437,34 @@ music = "none"                  # (for the sample player: see below)
 file = "sampleplayer.prg"       # page folder or pages/_shared
 keep = false                    # true: stay loaded on the next pages too
 about = "It plays the sounds on this page when you press 1-9."
+author = "Sysop"                # who made it (the Modules page shows it)
 # vic20 = "mymod_vic.prg"       # a VIC-20 module for VIC-20 visitors (see vic20.md)
+# clean_font = true             # it reads the font: never a background picture here
 ```
 
 The web client runs no modules: its visitors see the page as a C64 visitor
 who answered N to "Allow?" would. The sample player is the exception: the
 web client plays `[module.samples]` itself on keys 1-9.
 
-`about` is shown on the "Allow?" screen, under "This site wants to run a
-program (a module) on your C64." (up to 6 lines of 38 characters), so the
-visitor knows what they're allowing. The question is asked once per visit,
-so it's the first module of the visit that gets explained.
+`about` and `author` are shown on the Modules page, with the pages that use
+the module. (A module several pages share can say it once, in
+`pages/_shared/modules/modules.toml`; a page's own words come first.) The
+"Allow?" question itself asks about all of a site's modules at once, with
+site.toml's `[modules] about` under it. (Older clients ask when the first
+module of the visit arrives, with that page's `about`.)
+
+An app that loads modules itself (`ctx.load_module`) lists them so the
+Modules page knows: `uses_modules = ["wide80.prg"]` at the top of its
+page.toml (modules named in app.py as "x.prg" are found anyway).
+
+`clean_font = true`: the module reads the C64's font (`CHARSET`), as Greedy
+does to draw its own screen. A background picture is stored in the font's
+unused characters, so the page never gets one (the server logs why).
+
+A module that has the whole screen (a bitmap, like `wide80`) can do without
+the text box: `style = "hidden"` in `[fullscreen_box]` (or
+`ctx.box(hidden=True)` from an app) and the client draws no box and no text
+at all. An app can't ask for typing while the box is hidden.
 
 A module that shows the £ colour codes (like `modules/colortext` and the
 message boards' `boardedit`) gets `color = true`: the server then sends it

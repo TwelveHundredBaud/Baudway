@@ -1,8 +1,8 @@
 """Notices: the panel F4 opens on any page (and this page in the menu).
 
 Shows the notices waiting for the visitor (new mail, game invites, chat
-mentions, notes, friends, admin notices; see simplenet_notify.py), who is
-online, profiles, friends and blocked people (simplenet_social.py), and
+mentions, notes, friends, admin notices; see station_notify.py), who is
+online, profiles, friends and blocked people (station_social.py), and
 sends notes to people who are online. F4 here goes back to the page you came
 from; its app carries on where it was.
 
@@ -26,8 +26,8 @@ chooses). The letters shown in brackets work too:
                  D no picture, X cancel
 
 A profile shows its picture in the top left corner (full-screen mode only;
-simplenet_pictures.py, sprites 0-3), or a placeholder if there's none. Reports go to the moderators and owners
-(simplenet_admin.report), who read them on the Admin page. The person
+station_pictures.py, sprites 0-3), or a placeholder if there's none. Reports go to the moderators and owners
+(station_admin.report), who read them on the Admin page. The person
 reported or blocked isn't told.
 """
 import threading
@@ -36,13 +36,14 @@ import tomllib
 from datetime import datetime
 from pathlib import Path
 
-import simplenet_admin as admin
-import simplenet_apps as apps
-import simplenet_notify as notify
-import simplenet_pictures as pictures
-import simplenet_doors as doors
-import simplenet_social as social
-import simplenet_text as rich
+import station_admin as admin
+import station_apps as apps
+import station_notify as notify
+import station_pictures as pictures
+import station_doors as doors
+import station_saver as saver
+import station_social as social
+import station_text as rich
 
 
 PERMISSIONS = {"notices.all": "Send an admin notice to everyone online"}
@@ -50,6 +51,7 @@ WAKE_ON_NOTICE = True        # a notice arriving while the panel is open: refres
 NOTE_MAX = 120               # longest note, in characters (the typing line scrolls)
 PIC_W, PIC_H = 6, 6          # the picture's space on a profile, in characters
 PIC_EMPTY = ["+----+", "!    !", "! no !", "!pic !", "+----+"]   # (when there's no picture)
+BADGE_WITH_PICTURE = (296, 0)   # the notice badge while a picture shows: top right
 PIC_X, PIC_Y = 8, 8          # where the picture goes, in pixels: the first character
                              # inside the box ([fullscreen_box] x = 0, y = 0 in page.toml)
 
@@ -216,7 +218,7 @@ def update(ctx):
 
 
 def notices_at_login(db, user_id, name):
-    """simplenet_notify.py: friend requests still waiting (notices don't
+    """station_notify.py: friend requests still waiting (notices don't
     survive a restart; the requests do)."""
     for _, who, _ in social.requests_to(db, user_id):
         notify.send(name, "friend", f"{who} wants to be friends", sender=who,
@@ -423,6 +425,21 @@ def _list_key(ctx, k):
         st["step"] = "all"
         ctx.ask("Notice to everyone online:", NOTE_MAX)
     show(ctx)
+
+
+SHARED = Path(__file__).resolve().parent.parent / "_shared"
+
+
+def _saver_pick(ctx) -> dict | None:
+    """The saver this member gets now (theirs, else the site's default)."""
+    found = admin.sessions_of(name=ctx.user)
+    return found[0].saver_choice() if found else None
+
+
+def _saver_minutes(ctx) -> int:
+    """This member's screen saver time (their sessions know it)."""
+    found = admin.sessions_of(name=ctx.user)
+    return int(found[0].saver_minutes) if found else 0
 
 
 def _sounds(ctx) -> bool:
@@ -667,6 +684,32 @@ def _profile_key(ctx, k):
             on = not social.profile(db, me)["friend_notices"]
             social.set_profile(db, me, friend_notices=on)
             return show(ctx, "Friend online notices on." if on else "Friend online notices off.")
+        elif k == "t":                               # the screen saver's time: the next one
+            now = _saver_minutes(ctx)
+            later = [m for m in saver.CHOICES if m > now]
+            new = later[0] if later else saver.CHOICES[0]
+            try:
+                social.set_saver_settings(db, me, minutes=new)
+            except Exception as e:
+                ctx.log(f"saving the screen saver setting: {e}")
+            for s in admin.sessions_of(name=me):
+                s.set_saver_minutes(new)
+            return show(ctx, "Screen saver " + saver.minutes_label(new) + ".")
+        elif k == "s":                               # which saver: the next one
+            found = saver.savers(SHARED)
+            if not found:
+                return show(ctx, "This site has no screen savers.")
+            names = [e["name"] for e in found]
+            now = _saver_pick(ctx)
+            new = found[(names.index(now["name"]) + 1) % len(found) if now else 0]
+            try:
+                social.set_saver_settings(db, me, saver=new["name"])
+            except Exception as e:
+                ctx.log(f"saving the screen saver setting: {e}")
+            for s in admin.sessions_of(name=me):
+                s.saver_name = new["name"]
+            return show(ctx, (new["title"] + ": " + new["about"]) if new["about"]
+                        else new["title"] + ".")
         return show(ctx)
     acc = admin.account(db, name)
     if acc is None:
@@ -771,6 +814,8 @@ def _show_profile(ctx, note=None):
                 _act("w", "Edit where you are"),
                 _act("o", "Friend online notices: " +
                      ("on" if prof["friend_notices"] else "off")),
+                _act("t", "Screen saver: " + saver.minutes_label(_saver_minutes(ctx))),
+                _act("s", "Saver: " + ((_saver_pick(ctx) or {}).get("title") or "none")),
                 _act("b", "Back")]
         return _screen(ctx, lines, acts, note)
     acts = []
@@ -795,7 +840,7 @@ def _show_profile(ctx, note=None):
 
 
 # ---------------------------------------------------------------------------
-# Profile pictures (simplenet_pictures.py): sprites 0-3 in the top left corner
+# Profile pictures (station_pictures.py): sprites 0-3 in the top left corner
 # ---------------------------------------------------------------------------
 def _draw_picture(ctx, choices) -> bool:
     """Show a picture in the corner (full-screen mode). False: nothing drawn
@@ -812,6 +857,7 @@ def _draw_picture(ctx, choices) -> bool:
         ctx.log(f"picture: {type(e).__name__}: {e}")
         return False
     ctx.state["pic_on"] = ctx.state["pic_want"] = True
+    ctx.badge_at(*BADGE_WITH_PICTURE)            # (sprite 7 would be under the picture)
     return True
 
 
@@ -1030,6 +1076,7 @@ def show(ctx, note=None):
     if not st.pop("pic_want", False) and st.get("pic_on") and ctx.game:
         pictures.hide(ctx.game)                      # (left the profile, or menu mode)
         st["pic_on"] = False
+        ctx.badge_at()                               # (the badge's usual place again)
 
 
 def _render(ctx, note):

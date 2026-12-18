@@ -29,7 +29,7 @@ post = "user"
 
 [[board]]
 name = "simplenet"
-title = "SimpleNet"
-about = "This site and the SimpleNet software."
+title = "Baudway"
+about = "This site and the Baudway software."
 read = "guest"
 post = "user"

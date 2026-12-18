@@ -53,6 +53,8 @@ YOUR PROFILE
   E about you
   W where you are
   O tell friends when you're online
+  T screen saver: after how long (or
+    off)   S which screen saver
 
 THE PICTURE
 

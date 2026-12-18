@@ -1,4 +1,4 @@
-// download.asm - saves a file from the Files page to a disk (SimpleNet module)
+// download.asm - saves a file from the Files page to a disk (Baudway module)
 //
 // The Files page (pages/36-files) sends this with the job: the drive, the
 // name to save under (the DOS open string, "0:NAME,P,W"), the size, and
@@ -8,7 +8,7 @@
 //
 //     cd modules/files
 //     java -jar KickAss.jar download.asm -o ../../pages/50-files/download.prg
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 
         * = AREA_HIGH
         .byte $53,$4e,$4d,$31   // "SNM1"

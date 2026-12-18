@@ -1,4 +1,4 @@
-# Head shapes: S is the skin tone. Rows 0-20, 12 wide (see simplenet_pictures.py).
+# Head shapes: S is the skin tone. Rows 0-20, 12 wide (see station_pictures.py).
 # Parts are drawn in this order: top, head, facial hair, eyes, mouth, hair, accessory.
 
 [[part]]

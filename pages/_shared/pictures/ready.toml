@@ -1,4 +1,4 @@
-# Ready-made pictures (simplenet_pictures.py): rows 0-20, 12 wide. Each has
+# Ready-made pictures (station_pictures.py): rows 0-20, 12 wide. Each has
 # its own S, H and C colours (and a background, which the visitor can change);
 # B and W are settings.toml's dark and light.
 

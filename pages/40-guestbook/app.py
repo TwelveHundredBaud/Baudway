@@ -3,7 +3,7 @@
 Entries are kept in the MariaDB table `guestbook` (made automatically the
 first time). Settings are in config.toml in this folder.
 """
-import simplenet_apps as apps
+import station_apps as apps
 
 CREATE_TABLE = """
 CREATE TABLE IF NOT EXISTS guestbook (

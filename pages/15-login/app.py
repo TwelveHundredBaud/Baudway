@@ -2,8 +2,8 @@
 
 Once logged in, every app sees the name as ctx.user for the rest of the visit
 (the chat uses it, for example), and pages open to users appear in the menu
-(see simplenet_admin.py). Banned accounts can't log in. Accounts
-are kept in the MariaDB table `users` (see simplenet_users.py). After logging
+(see station_admin.py). Banned accounts can't log in. Accounts
+are kept in the MariaDB table `users` (see station_users.py). After logging
 in, the visitor is told how many new letters wait for them on the Mail page.
 
 Now and then (see pages/44-oneliners/config.toml ask_days) logging in asks
@@ -13,9 +13,9 @@ never asks).
 """
 from pathlib import Path
 
-import simplenet_admin as admin
-import simplenet_apps as apps
-import simplenet_users as users
+import station_admin as admin
+import station_apps as apps
+import station_users as users
 
 PAGES = Path(__file__).resolve().parent.parent
 ONELINER_QUESTION = "Leave a one-liner?\nY yes  N not now  D don't ask again"

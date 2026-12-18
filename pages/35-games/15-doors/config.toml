@@ -5,7 +5,7 @@ minutes_per_day = 60     # door time per member per day, all doors together (0: 
 idle_minutes = 5         # a door with no keys for this long is closed
 nodes = 4                # doors running at once on the whole site
 baud = 1200              # the speed written in the dropfiles
-work_folder = "doors/nodes"   # dropfiles go in node1, node2... here (under the SimpleNet folder)
+work_folder = "doors/nodes"   # dropfiles go in node1, node2... here (under the Baudway folder)
 
 # The door games: one file each in the doors/ folder here (copy
 # doors/_template.toml, which explains every setting). [[door]] entries in

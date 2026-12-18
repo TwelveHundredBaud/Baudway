@@ -1,8 +1,8 @@
 #!/bin/sh
-# Builds every SimpleNet client for a release, into the release folder:
+# Builds Baudway Commuter (every client) for a release, into the release folder:
 #   C64:    modem at $DE00 (SwiftLink-style, and VICE), $DF00, $DF80
-#   VIC-20: modem at $9800 (I/O 2) and $9C00 (I/O 3)
-# plus simplenet-c64.d64 and simplenet-vic20.d64 holding them, and a readme.
+#   VIC-20: modem at $9800 (I/O 2) and $9C00 (I/O 3), 22 and 40 columns
+# plus commuter-c64.d64 and commuter-vic20.d64 holding them, and a readme.
 #
 # Run it from anywhere:  sh tools/build_clients.sh
 # Needs Java, KickAssembler, and c1541 (it comes with VICE) for the disks.
@@ -30,7 +30,7 @@ if [ ! -f "$KICKASS" ]; then
     exit 1
 fi
 mkdir -p "$OUT"
-rm -f "$OUT"/simplenet-*.prg "$OUT"/simplenet-*.d64
+rm -f "$OUT"/commuter-*.prg "$OUT"/commuter-*.d64 "$OUT"/simplenet-*.prg "$OUT"/simplenet-*.d64
 
 build() {   # build OUTPUT SOURCE [DEFINE]
     echo "  $1"
@@ -44,22 +44,26 @@ build() {   # build OUTPUT SOURCE [DEFINE]
 }
 
 echo "Building the clients for $SERVER ..."
-build simplenet-c64-de00.prg   simplenet_client.asm ACIA_DE00
-build simplenet-c64-df00.prg   simplenet_client.asm ACIA_DF00
-build simplenet-c64-df80.prg   simplenet_client.asm
-build simplenet-vic20-9800.prg simplenet_vic20.asm
-build simplenet-vic20-9c00.prg simplenet_vic20.asm  ACIA_9C00
+build commuter-c64-de00.prg   commuter_c64.asm ACIA_DE00
+build commuter-c64-df00.prg   commuter_c64.asm ACIA_DF00
+build commuter-c64-df80.prg   commuter_c64.asm
+build commuter-vic20-9800.prg commuter_vic20.asm
+build commuter-vic20-9c00.prg commuter_vic20.asm  ACIA_9C00
+build commuter-vic40-9800.prg commuter_vic40.asm
+build commuter-vic40-9c00.prg commuter_vic40.asm  ACIA_9C00
 
 cp "$SRC/release_readme.txt" "$OUT/README.txt"
 
 echo "Making the disk images ..."
-if "$C1541" -format "simplenet c64,sn" d64 "$OUT/simplenet-c64.d64" \
-        -write "$OUT/simplenet-c64-de00.prg" "simplenet de00" \
-        -write "$OUT/simplenet-c64-df00.prg" "simplenet df00" \
-        -write "$OUT/simplenet-c64-df80.prg" "simplenet df80" > /dev/null &&
-   "$C1541" -format "simplenet vic20,sn" d64 "$OUT/simplenet-vic20.d64" \
-        -write "$OUT/simplenet-vic20-9800.prg" "simplenet 9800" \
-        -write "$OUT/simplenet-vic20-9c00.prg" "simplenet 9c00" > /dev/null; then
+if "$C1541" -format "commuter c64,bw" d64 "$OUT/commuter-c64.d64" \
+        -write "$OUT/commuter-c64-de00.prg" "commuter de00" \
+        -write "$OUT/commuter-c64-df00.prg" "commuter df00" \
+        -write "$OUT/commuter-c64-df80.prg" "commuter df80" > /dev/null &&
+   "$C1541" -format "commuter vic20,bw" d64 "$OUT/commuter-vic20.d64" \
+        -write "$OUT/commuter-vic20-9800.prg" "commuter 9800" \
+        -write "$OUT/commuter-vic20-9c00.prg" "commuter 9c00" \
+        -write "$OUT/commuter-vic40-9800.prg" "commuter40 9800" \
+        -write "$OUT/commuter-vic40-9c00.prg" "commuter40 9c00" > /dev/null; then
     echo
     echo "Done: the release folder has the .prg files, two .d64 disks and README.txt."
 else

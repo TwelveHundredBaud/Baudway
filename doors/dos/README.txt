@@ -1,13 +1,13 @@
-DOS doors for SimpleNet (Linux servers)
+DOS doors for Baudway (Linux servers)
 =======================================
 
-SimpleNet runs DOS door games inside DOSEMU2. The door talks to COM1
-through DOSEMU2's FOSSIL driver, and COM1 is wired to the terminal SimpleNet
+Baudway Station runs DOS door games inside DOSEMU2. The door talks to COM1
+through DOSEMU2's FOSSIL driver, and COM1 is wired to the terminal Station
 shows on the C64.
 
 1. Install DOSEMU2 (Debian/Ubuntu: the dosemu2 package from its PPA or
    your distribution; it brings FreeDOS). Run "dosemu" once as the
-   SimpleNet account so it sets up ~/.dosemu.
+   Baudway account so it sets up ~/.dosemu.
 
 2. Put each door in its own folder under drive_x here: drive_x/LORD for
    Legend of the Red Dragon. Inside DOS that is X:\LORD.
@@ -34,7 +34,7 @@ shows on the C64.
    starts it (most doors take the node number).
 
 If the door doesn't start, run the same command yourself in a terminal as
-the SimpleNet account (with SN_DEBUG=1 in front, DOS stays open when the
+the Baudway account (with SN_DEBUG=1 in front, DOS stays open when the
 program ends, so you can read any error; type exitemu to leave):
    SN_DEBUG=1 sh doors/dos/run_dos_door.sh 1 doors/nodes/node1 LORD "START.BAT 1"
    (for a console program: SN_DEBUG=1 SN_CONSOLE=1 sh ... HUMBUG HUMBUG.EXE)
@@ -53,7 +53,7 @@ Ordinary DOS programs (not doors)
 ---------------------------------
 A text adventure or other DOS program that uses the screen and keyboard
 (not a COM port) runs in DOSEMU2's terminal mode instead. Humbug comes with
-SimpleNet as the example (drive_x/HUMBUG): a text adventure by Graham
+Baudway as the example (drive_x/HUMBUG): a text adventure by Graham
 Cluley (https://grahamcluley.com/), shareware until May 1997, when he placed
 it in the public domain (see HUMBUG.DOC). Its entry
 (pages/35-games/15-doors/doors/humbug.toml):
@@ -74,7 +74,7 @@ settings for this mode.
 
 The example multiplayer door: Usurper
 -------------------------------------
-Usurper 0.20e comes with SimpleNet (drive_x/USURPER): a multiplayer fantasy
+Usurper 0.20e comes with Baudway (drive_x/USURPER): a multiplayer fantasy
 door by Jakob Dangarden (JAS Software), released under the GNU General
 Public License, version 2 or later. COPYING is its licence; source/ holds
 its release archive, with the source inside (also at
@@ -86,8 +86,8 @@ everyone shares (no copy), reading DOOR.SYS from X:\NODES\NODEn:
 
    command = ["sh", "run_dos_door.sh", "{node}", "{dropdir}", "{dos_dir}", 'USURPER.EXE /PX:\NODES\NODE{node}']
 
-USURP.CTL is already set up for SimpleNet (BBSTYPE DOORSYS, XFOSSIL). Before
-anyone plays, make its data once, as the SimpleNet account: run its editor
+USURP.CTL is already set up for Baudway (BBSTYPE DOORSYS, XFOSSIL). Before
+anyone plays, make its data once, as the Baudway account: run its editor
 and choose RESET GAME (then CONFIGURATION, to look through its settings):
 
    SN_CONSOLE=1 SN_DEBUG=1 sh run_dos_door.sh 1 /tmp USURPER EDITOR.EXE

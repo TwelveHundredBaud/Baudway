@@ -23,7 +23,7 @@
 #                              top or bottom). wrap and half doors can also use the
 #                              wide screen (80 columns: wide80.prg in pages/35-games/15-doors
 #                              or pages/_shared; each member turns it on with W)
-#   folder     = "doors/lord"  where it runs (under the SimpleNet folder, or a full path)
+#   folder     = "doors/lord"  where it runs (under the Baudway folder, or a full path)
 #   command    = ["./lord", "{dropfile}"]   no shell; these get filled in:
 #                {dropfile} DOOR.SYS   {dorinfo} DORINFO1.DEF   {dropdir} their folder
 #                {node} {user} {minutes} {baud} {folder} {dos_dir}

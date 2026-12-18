@@ -1,0 +1,22 @@
+# Help for Modules (up to 23 lines of up to 38 characters)
+MODULES
+
+Some pages send a small program (a
+module) to your computer: coloured
+text, the boards' editor, sounds, an
+80-column screen for door games. Your
+client asks once a visit whether to
+run them. Pages work without them too.
+
+This page lists them: what each does,
+who made it and the pages that use it.
+
+  M      modules off for this visit,
+         or on again: your client
+         asks first (only Y turns
+         them on)
+  CRSR   scroll the list
+  SPACE  a screenful on
+  <-     the menu
+
+Press any key to go back.

@@ -1,11 +1,11 @@
-// template.asm - a SimpleNet module to start from (KickAssembler)
+// template.asm - a Baudway module to start from (KickAssembler)
 //
 // Copy this folder to a new one next to it (modules/mymodule/), rename the
 // file, then build it into the page folder (or pages/_shared/modules):
 //     cd modules/mymodule
 //     java -jar KickAss.jar mymodule.asm -o ../../pages/_shared/modules/mymodule.prg
 // A module that reads the modem itself (ACIA_DATA, ACIA_STATUS) takes the
-// address from the client in init: see "Reading the modem" in simplenet_module.asm.
+// address from the client in init: see "Reading the modem" in station_module.asm.
 // and add to the page's page.toml:
 //     [module]
 //     file = "mymodule.prg"
@@ -16,10 +16,10 @@
 // screen (frame hook) and changes its colour when you press C (key hook).
 // Delete what you don't need, keep the header.
 
-#import "../simplenet_module.asm"
+#import "../station_module.asm"
 
 * = AREA_LOW                    // where it runs: pick one of the AREA_ labels
-                                // (see simplenet_module.asm), or an address
+                                // (see station_module.asm), or an address
                                 // further inside one
 
 // Zero page ($50-$5F is yours)

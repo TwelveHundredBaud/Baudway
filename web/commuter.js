@@ -1,8 +1,8 @@
-// SimpleNet web client.
+// Baudway Commuter for the web (the web client).
 //
 // Speaks the same protocol as the C64 client (docs/protocol.md) over a
 // WebSocket, and draws a C64-style 40x25 screen on a canvas. It follows the
-// C64 client's own logic (client/simplenet_client.asm) step by step: the main
+// C64 client's own logic (client/commuter_c64.asm) step by step: the main
 // loop, the menu, paging, help, input requests, game scripts, pictures and
 // backgrounds, sprites, sound effects and SID music (sid.js). Files go to
 // and from the visitor's computer ('F' messages, FILE lines). Modules (C64 machine
@@ -238,6 +238,7 @@ function setPixel(x, y, c) {
 }
 
 function render() {
+  if (saver.on) { renderSaver(); ctx2d.putImageData(image, 0, 0); return; }
   const border = scr.picture ? scr.picture.bg : wideShown() && wide.sbmode ? 12 : scr.border;
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++)
@@ -326,10 +327,54 @@ function renderPicture(p) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// The screen saver: the C64's saver module (modules/saver), done here. The
+// server keeps the time and sends 'Y' "saver" with the logo (width 2 bytes,
+// height, moving, then the rows, a bit a pixel) to start it, an empty one
+// to stop it. Any key sends "MOD SAVER END", as the module does.
+// ---------------------------------------------------------------------------
+const SAVER_COLOURS = [1, 7, 3, 13, 14, 10, 4, 5, 8, 15, 2, 12];
+const saver = { on: false, x: 0, y: 0, dx: 1, dy: 1, hue: 0, ticks: 0, w: 0, h: 0,
+                moving: false, bits: null };
+
+function saverMsg(d) {
+  if (d.length < 4) { saver.on = false; dirty = true; return; }
+  saver.w = d[0] | (d[1] << 8); saver.h = d[2]; saver.moving = !!d[3];
+  saver.bits = d.subarray(4);
+  saver.x = Math.min(60, Math.max(0, 320 - saver.w)); saver.y = Math.min(40, Math.max(0, 200 - saver.h));
+  saver.dx = saver.dy = 1;
+  saver.hue = saver.ticks = 0;
+  saver.on = true;
+  dirty = true;
+}
+
+function saverTick() {
+  const next = () => { saver.hue = (saver.hue + 1) % SAVER_COLOURS.length; };
+  saver.x += saver.dx;
+  saver.y += saver.dy;
+  if (saver.x <= 0 || saver.x >= 320 - saver.w) { saver.dx = -saver.dx; if (!saver.moving) next(); }
+  if (saver.y <= 0 || saver.y >= 200 - saver.h) { saver.dy = -saver.dy; if (!saver.moving) next(); }
+  if (saver.moving && ++saver.ticks % 16 === 0) next();
+  dirty = true;
+}
+
+function renderSaver() {
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) setPixel(x, y, 0);
+  const c = SAVER_COLOURS[saver.hue], row = (saver.w + 7) >> 3;
+  for (let r = 0; r < saver.h; r++)
+    for (let b = 0; b < saver.w; b++)
+      if (saver.bits[r * row + (b >> 3)] & (0x80 >> (b & 7)))
+        setPixel(BX + saver.x + b, BY + saver.y + r, c);
+}
+
 let tickTime = performance.now();
 function frame(now) {
   if (now - tickTime > 500) tickTime = now;               // (a hidden tab: don't catch up)
-  while (now - tickTime >= 1000 / 60) { tickTime += 1000 / 60; glideTick(); }
+  while (now - tickTime >= 1000 / 60) {
+    tickTime += 1000 / 60;
+    glideTick();
+    if (saver.on) saverTick();
+  }
   if (dirty) { dirty = false; render(); }
   requestAnimationFrame(frame);
 }
@@ -764,7 +809,7 @@ function drawScreen() {
     scr.colors.set(bgLayer.colors);
     dirty = true;
   } else clearScreen();
-  drawFrame(lay.bx, lay.by, lay.bw, lay.bh, lay.bframe, 0);
+  if (lay.bw) drawFrame(lay.bx, lay.by, lay.bw, lay.bh, lay.bframe, 0);   // (0: hidden)
   if (lay.mw) drawFrame(lay.mx, lay.my, lay.mw, lay.mh, lay.mframe, 8);
 }
 
@@ -787,6 +832,7 @@ function drawMenu() {
 }
 
 function drawPage() {
+  if (!lay.bw) return;                                     // a hidden box: no text
   const iw = lay.boxIw, ih = lay.boxIh;
   for (let r = 0; r < ih; r++) {
     const line = topLine + r;
@@ -825,13 +871,14 @@ async function handleMsgs(want) {
   const got = {};
   for (;;) {
     const m = await nextMsg();
-    if (m.type === "A") appKeys = m.data.length ? m.data[0] : 0;
+    if (m.type === "A") appKeys = m.data.length ? m.data[0] & 1 : 0;   // (bits 1-2: modules)
     if (m.type === "N" && m.data.length === 0) pollWanted = true;
     if (m.type === "F") { fileMsg(m.data); continue; }     // (several in a reply)
     if (m.type === "W") { sampleMsg(m.data); continue; }
     if (m.type === "Y") {                                  // a stand-in for a module
       const name = new TextDecoder().decode(m.data.subarray(1, 1 + m.data[0]));
       if (name === "wide80") wideMsg(m.data.subarray(1 + m.data[0]));
+      if (name === "saver") saverMsg(m.data.subarray(1 + m.data[0]));
       continue;
     }
     got[m.type] = m.data;
@@ -909,8 +956,8 @@ async function fetchHelp() {
 }
 
 async function helpScreens() {
-  for (;;) {
-    send("HELP");
+  for (let n = 0; ; n++) {                                 // HELP 0, then 1, 2... for F1 again
+    send("HELP " + n);
     const got = await handleMsgs("H");
     clearScreen();
     const lines = [];
@@ -935,7 +982,8 @@ async function inputMode(req) {
   const hidden = req[3] & 0x80, color = req[4];
   const px = req[5], py = req[6], plen = req[7], prompt = req.subarray(8, 8 + plen);
   let line = "";
-  const drawPrompt = () => prompt.forEach((ch, i) => plot(px + i, py, ch, color));
+  const drawPrompt = () => prompt.forEach((ch, i) =>        // (rows of the field's width)
+    plot(px + i % fw, py + Math.floor(i / fw), ch, color));
   const drawField = () => {
     const first = Math.max(0, line.length + 1 - fw);
     for (let i = 0; i < fw; i++) {
@@ -1072,7 +1120,8 @@ async function session() {
   soundBank = {};
   samples = {};
   wide.on = false; wide.sbmode = false;
-  send(video === "ntsc" ? "HELLO NTSC" : "HELLO PAL");
+  send(video === "ntsc" ? "HELLO NTSC V2" : "HELLO PAL V2");   // (V2: HELP n, prompts...)
+  saver.on = false;
   await handleMsgs("L");
   await fetchText();
   for (;;) {
@@ -1080,6 +1129,7 @@ async function session() {
     if (pendingUpload) { await sendUpload(); continue; }
     const k = getKey();
     if (!k) { await waitInput(1000); if (!connected) throw new Hangup(); continue; }
+    if (saver.on) { await sendWait("MOD SAVER END"); continue; }   // (any key wakes it)
     if (k === K.F1) { await fetchHelp(); redrawAll(); continue; }
     if (k === K.F2) { send("QUIT"); ws.close(); throw new Hangup(); }
     if (k === K.F4) { await sendWait("NOTICES"); continue; }
@@ -1118,7 +1168,7 @@ function startScreen(message) {
   scr.bg = 6; scr.border = 14;
   scr.colors.fill(14);
   clearScreen();
-  printAt(15, 3, "SimpleNet", 1);
+  printAt(16, 3, "Commuter", 1);
   printAt(4, 5, "The web client", 3);
   printAt(4, 8, "Server: " + wsUrl().replace(/^wss?:\/\//, "").replace(/\/ws$/, "").slice(0, 28), 14);
   if (message) printAt(4, 10, message.slice(0, 34), 7);

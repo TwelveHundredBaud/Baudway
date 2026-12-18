@@ -1,6 +1,6 @@
 # Humbug by Graham Cluley (https://grahamcluley.com/), public domain since
 # 1997: an ordinary DOS program, run in DOSEMU2's terminal mode. It comes with
-# SimpleNet, in doors/dos/drive_x/HUMBUG (see doors/dos/README.txt).
+# Baudway, in doors/dos/drive_x/HUMBUG (see doors/dos/README.txt).
 name = "Humbug"
 genre = "Adventure"
 about = "Sidney Widdershins is sent to his Grandad's for the school holidays. A text adventure by Graham Cluley."

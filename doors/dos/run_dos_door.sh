@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs a DOS door under DOSEMU2 for SimpleNet. In pages/35-games/15-doors/config.toml:
+# Runs a DOS door under DOSEMU2 for Baudway. In pages/35-games/15-doors/config.toml:
 #
 #   [[door]]
 #   name    = "Legend of the Red Dragon"
@@ -14,7 +14,7 @@
 # place of LORD is the door's dos_dir, or each member's own copy of it.)
 #
 # An ordinary DOS program (not a door, e.g. a text adventure): console = true
-# in config.toml. SimpleNet then sets SN_CONSOLE=1 and this runs DOSEMU2 in
+# in config.toml. Station then sets SN_CONSOLE=1 and this runs DOSEMU2 in
 # its terminal mode: the program's screen and keyboard instead of COM1.
 #
 # Untested with real doors from here: check the three settings below against
@@ -32,6 +32,11 @@ CONSOLE="${SN_CONSOLE:-0}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 DRIVE="$HERE/drive_x"
 CDRIVE="${DOSEMU_C:-$HOME/.dosemu/drive_c}" # DOSEMU2's C:
+# Two Baudway servers on one machine share DOSEMU2's C:, and both have a
+# node 1: this server's files there carry a tag from its folder, so they
+# never overwrite each other's (G<tag><node>.BAT: 8.3 up to node 999)
+TAG=$(printf '%04d' $(( $(printf '%s' "$HERE" | cksum | cut -d' ' -f1) % 10000 )))
+GO="G$TAG$NODE.BAT"
 
 mkdir -p "$DRIVE/NODES/NODE$NODE" "$CDRIVE"
 for f in DOOR.SYS DORINFO1.DEF; do          # (console programs don't need them)
@@ -39,7 +44,7 @@ for f in DOOR.SYS DORINFO1.DEF; do          # (console programs don't need them)
 done
 
 # X: as DOS sees a Linux folder: linux\fs, then the Linux path as it is
-# (forward slashes): linux\fs/home/simplenet/SimpleNet/doors/dos/drive_x
+# (forward slashes): linux\fs/home/baudway/Baudway/doors/dos/drive_x
 XPATH="linux\\fs$DRIVE"
 if [ "$CONSOLE" = "1" ]; then
     FOSSIL="rem (no FOSSIL: a console program)"
@@ -57,11 +62,11 @@ if [ "${SN_DEBUG:-0}" = "1" ]; then         # trying it by hand: DOS stays open 
     EXIT="echo (SN_DEBUG: type exitemu to leave)"   # end, so errors can be read
 fi
 printf '@echo off\r\n%s\r\nlredir x: %s\r\nx:\r\ncd \\%s\r\n%s\r\n%s\r\n' \
-    "$FOSSIL" "$XPATH" "$DOOR" "$RUN" "$EXIT" > "$CDRIVE/GO$NODE.BAT"
+    "$FOSSIL" "$XPATH" "$DOOR" "$RUN" "$EXIT" > "$CDRIVE/$GO"
 
 # DOSEMU2 only lets lredir reach folders listed in $_lredir_paths: the base
 # settings plus just drive_x, in a config for this node
-RUNCONF="$CDRIVE/../simplenet_node$NODE.conf"
+RUNCONF="$CDRIVE/../station_${TAG}_node$NODE.conf"
 { cat "$CONF"; printf '\n$_lredir_paths = "%s"\n' "$DRIVE"; } > "$RUNCONF"
 
-exec "$DOSEMU" $MODE -f "$RUNCONF" -E "GO$NODE.BAT"
+exec "$DOSEMU" $MODE -f "$RUNCONF" -E "$GO"

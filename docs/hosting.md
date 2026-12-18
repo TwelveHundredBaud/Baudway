@@ -1,4 +1,4 @@
-# Hosting a SimpleNet site
+# Hosting a Baudway site
 
 This guide is for whoever runs the server: installing it, the site settings,
 the help screen, the database for app pages, and building the C64 client.
@@ -10,7 +10,7 @@ the help screen, the database for app pages, and building the C64 client.
   Ubuntu 24.04 comes with a new enough Python; Ubuntu 22.04's Python 3.10 is
   too old. Check with `python3 --version`.
 - No extra Python packages for plain pages. PNG files are decoded by
-  `simplenet_gfx.py` itself.
+  `station_gfx.py` itself.
 - For accounts and for app pages that keep data (guestbook, mail, chat):
   MariaDB and PyMySQL, see [The database](#the-database).
 - A port C64s can reach: 6400 by default. Open it in the firewall, and forward
@@ -21,9 +21,11 @@ the help screen, the database for app pages, and building the C64 client.
 Keep these together in one folder:
 
 ```
-simplenet_*.py        (all of them: server, apps, gfx, modules, users, admin,
+station_*.py          (all of them: server, apps, gfx, modules, users, admin,
                        notify, chat, social, pictures, text, doors, transfer,
-                       websocket)
+                       websocket, saver, telnet)
+simplenet_*.py        (stand-ins from before the rename to Baudway: pages
+                       and services that use the old names keep working)
 site.toml             help.txt  help_vic20.txt
 database.toml         (for accounts and app pages)
 pages/                (one folder per page, see pages.md)
@@ -37,8 +39,8 @@ The server doesn't need `client/`, `modules/`, `tools/`, `release/` or
 ## Running the server
 
 ```
-python3 simplenet_server.py
-python3 simplenet_server.py -n 127.0.0.1 -p 6401
+python3 station_server.py
+python3 station_server.py -n 127.0.0.1 -p 6401
 ```
 
 | Option | Meaning | Default |
@@ -60,7 +62,7 @@ changes. Restart only after changing the server's own `.py` files or the
 ### Keeping it running (Linux, systemd)
 
 To start the server at boot and restart it if it stops, run it as a systemd
-user service of the account that owns the SimpleNet folder. That account
+user service of the account that owns the Baudway folder. That account
 then starts and stops it without sudo.
 
 Once, from an admin account, let that account's services run without anyone
@@ -71,15 +73,15 @@ sudo loginctl enable-linger bob
 ```
 
 Then, logged in as that account (directly, e.g. over SSH; `su` and `sudo -u`
-won't do for `systemctl --user`), create `~/.config/systemd/user/simplenet.service`:
+won't do for `systemctl --user`), create `~/.config/systemd/user/baudway.service`:
 
 ```
 [Unit]
-Description=SimpleNet server
+Description=Baudway Station
 
 [Service]
-WorkingDirectory=%h/SimpleNet
-ExecStart=/usr/bin/python3 -u %h/SimpleNet/simplenet_server.py
+WorkingDirectory=%h/Baudway
+ExecStart=/usr/bin/python3 -u %h/Baudway/station_server.py
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true
@@ -89,13 +91,13 @@ WantedBy=default.target
 ```
 
 (`%h` is the account's home folder; `-u` sends log lines out straight away.)
-Then `systemctl --user daemon-reload` and `systemctl --user enable --now simplenet`.
+Then `systemctl --user daemon-reload` and `systemctl --user enable --now baudway`.
 
 | | |
 |---|---|
-| `systemctl --user restart simplenet` | after changing the server's own `.py` files or `site.toml`'s `[server]` section (pages and apps don't need it) |
-| `journalctl --user -u simplenet -f` | watch the log |
-| `journalctl --user -u simplenet --since "15 min ago"` | the last 15 minutes |
+| `systemctl --user restart baudway` | after changing the server's own `.py` files or `site.toml`'s `[server]` section (pages and apps don't need it) |
+| `journalctl --user -u baudway -f` | watch the log |
+| `journalctl --user -u baudway --since "15 min ago"` | the last 15 minutes |
 
 ### Chasing bugs
 
@@ -107,7 +109,7 @@ Then `systemctl --user daemon-reload` and `systemctl --user enable --now simplen
   while answering ...`), and that visitor is disconnected.
 - If the server seems stuck (a visitor's C64 waits and the log shows no reply),
   make it print what every thread is doing right now, without stopping it:
-  `systemctl --user kill -s USR1 simplenet`, then look at the log.
+  `systemctl --user kill -s USR1 baudway`, then look at the log.
 
 ### Behind a proxy
 
@@ -117,9 +119,9 @@ on the usual way, every visitor would seem to come from the VPS, and
 everything that goes by address (blocking an address from making accounts,
 the addresses the Admin page shows) would treat them all as one. The PROXY
 protocol fixes that: the proxy starts each connection with a line saying who
-the visitor really is, and SimpleNet uses that address.
+the visitor really is, and Station uses that address.
 
-In `site.toml`'s `[server]` section, list the proxy's address as SimpleNet
+In `site.toml`'s `[server]` section, list the proxy's address as Station
 sees it (here the VPS's WireGuard address):
 
 ```toml
@@ -140,7 +142,7 @@ libnginx-mod-stream`), with this at the end of `/etc/nginx/nginx.conf`
 stream {
     server {
         listen 6400;
-        proxy_pass 10.0.0.2:6400;     # the SimpleNet machine's WireGuard address
+        proxy_pass 10.0.0.2:6400;     # the server machine's WireGuard address
         proxy_protocol on;            # the visitor's address first
         proxy_timeout 1h;             # (default 10 minutes of quiet)
     }
@@ -150,13 +152,13 @@ stream {
 Then `sudo nginx -t` and `sudo systemctl reload nginx`. (HAProxy works too:
 `send-proxy` or `send-proxy-v2` on the server line.)
 
-- Let only the VPS reach SimpleNet's port on the home machine (the
+- Let only the VPS reach the server's port on the home machine (the
   WireGuard address), so nobody goes around the proxy.
 - Block an address on the VPS's firewall, where the real addresses arrive:
   `sudo ufw insert 1 deny from 203.0.113.7` (`insert 1` puts it before the
   rule that lets everyone in). To lift it: `sudo ufw delete deny from
   203.0.113.7`, or `sudo ufw status numbered` and `sudo ufw delete N`. Don't
-  block addresses on the SimpleNet machine: every visitor reaches it from
+  block addresses on the server machine: every visitor reaches it from
   the proxy's address.
 - Released clients get the VPS's public address or name (see
   [Building the client](#building-the-client)).
@@ -165,7 +167,7 @@ Then `sudo nginx -t` and `sudo systemctl reload nginx`. (HAProxy works too:
 
 Browsers can't make plain connections, only WebSockets. With
 `websocket_port` set in `[server]` (6401, say; restart the server after
-setting it), SimpleNet also listens there, and a browser that connects is
+setting it), Station also listens there, and a browser that connects is
 served just like a C64. Let only the proxy reach that port, as with 6400.
 
 The proxy takes `wss://` (WebSocket over HTTPS) from browsers and passes it
@@ -175,9 +177,9 @@ on. In nginx it goes in an `http` server, next to the website, for example
 ```
 server {
     server_name bbs.example.net;
-    root /var/www/simplenet-web;              # the web client's files
+    root /var/www/baudway-web;              # the web client's files
     location /ws {
-        proxy_pass http://10.0.0.2:6401;      # the SimpleNet machine's WireGuard address
+        proxy_pass http://10.0.0.2:6401;      # the server machine's WireGuard address
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
@@ -188,7 +190,7 @@ server {
 }
 ```
 
-Copy the web client (the `web/` folder: `index.html`, `simplenet.js`,
+Copy the web client (the `web/` folder: `index.html`, `commuter.js`,
 `font.js`, `sid.js`) into the `root` folder. Link the site into `sites-enabled`,
 `sudo nginx -t`, reload, and get its certificate with
 `sudo certbot --nginx -d bbs.example.net`. Then open `https://bbs.example.net`
@@ -203,7 +205,7 @@ on the same machine: browsers only allow it there.) The same name can
 still be dialled on port 6400 by C64s: the web and the modems use different
 ports.
 
-SimpleNet believes `X-Real-IP` only from the addresses in `proxy_from` (from
+Station believes `X-Real-IP` only from the addresses in `proxy_from` (from
 anyone else it's ignored), so bans and blocks work for web visitors too. The
 log shows them as `connect (web, via 10.0.0.1)`.
 
@@ -262,12 +264,16 @@ highlight = "yellow"
 [text]
 color_module = ""      # coloured text on every page: see "Coloured text" below
 
+[modules]              # the "Allow?" question: see "Modules" below
+# about = "..."        # the lines under it (default: a few words and the Modules page)
+
 [notify]               # notices: see "Notices" below
 page = "12-notices"    # the page F4 opens (folder path under pages/)
 sprite = 7             # the badge's sprite (games get the others), and
 slot = 15              #   its shape slot
-x = 0                  # where the badge goes, in screen pixels (top left)
-y = 0
+x = 0                  # where the badge goes, in screen pixels (top left); a page
+y = 0                  #   can have its own ([notify] x/y in its page.toml), and an
+                       #   app can move it for a while (ctx.badge_at)
 seconds = 4            # how long it stays
 repeat_sound = 20      # seconds before the same kind of notice sounds again
 
@@ -326,14 +332,106 @@ and set `color_module = "colortext.prg"` under `[text]` in site.toml
 (it's empty by default). Then the
 server sends it with every page that has no module of its own, and it stays
 loaded from page to page. It uses the low area, which is free on every page.
-The visitor is asked "Allow?" once, with the first page; a visitor who says
+The visitor is asked "Allow?" once, as the visit starts; a visitor who says
 no sees the text in the box's colour (reverse still works). A page with a
 module of its own (the sample player) replaces it there, and the next page
 brings it back. Leave `color_module` empty for colours only on pages with a
 module that shows them (the boards). If the file isn't
 there yet, the log says so once and pages just show without colour.
-`color_about` is the line the "Allow?" screen shows to explain it ("It shows
+`color_about` is the line the Modules page shows to explain it ("It shows
 the coloured text on this site.").
+
+## Modules
+
+Modules (machine code a page sends to the C64, see
+[Writing modules](modules.md)) run only after the visitor allows them. The
+client asks once a visit, its own question, as the visit starts: after the
+first page, or after the intro's last screen. Under it go a few lines from
+site.toml:
+
+```toml
+[modules]
+about = "They do things like coloured text, the boards' editor and sounds. For the details, read the Modules page in the menu: it can also turn them off again."
+```
+
+A visitor who says no gets every page without its module. The Modules page
+(`pages/47-modules`, full screen: CRSR scrolls, SPACE goes a screenful on)
+lists the site's modules (what each does, who made it, the pages that use
+it) and has the switch: M turns them off for the rest of
+the visit, or back on, which brings up the client's question again (only
+the visitor's Y turns modules on; the server can't). Put a module's
+description and author in its page's `[module]` (`about`, `author`) or, for
+shared ones, in `pages/_shared/modules/modules.toml`.
+
+Clients from before this change (no `V2` in their `HELLO`) still ask when the
+first module of the visit arrives, and can't be asked again in the same
+visit.
+
+## The screen saver
+
+After a few minutes in which a visitor sends nothing but keep-alives, the
+server shows a screen saver: by default a logo bouncing round a black
+screen, changing colour at each edge. The server keeps the time; the client
+needs nothing for it.
+
+**The savers** are folders in `pages/_shared/savers`, one each, and members
+choose theirs on their profile (F4, Your profile: T for the time, S for the
+saver). Two come with Baudway: the Baudway logo (a new colour at each
+edge) and the same logo changing colour all the time. A saver's folder has a
+`saver.toml` and its logo:
+
+```toml
+title = "My BBS logo"        # what members see on their profile
+about = "Our logo, a new colour at each edge."
+author = "Sysop"
+logo = "logo.png"            # any PNG in this folder
+colours = "edge"             # a new colour at each edge, or "moving": all the time
+# module = "mysaver.prg"     # a saver of your own (see below)
+# vic20 = "myvicsaver.prg"   # and the VIC-20's (default saver_vic20.prg)
+```
+
+To add one, copy a folder, change the name, put your logo in it and edit
+`saver.toml`. The logo's shape is what isn't background (transparent
+pixels, or without transparency the corners' colour); if it's bigger than
+eight sprites hold (96 x 42, 48 x 84 or 192 x 21 pixels) it's scaled down.
+The server makes the sprites from it each time it changes
+(`station_saver.py`).
+
+site.toml says what guests (and members who haven't chosen) get:
+
+```toml
+[saver]
+minutes = 5                  # 0: off (members can still turn theirs on)
+default = "baudway"          # a folder in pages/_shared/savers
+```
+
+On a C64 a saver is a module (the bouncing logo is
+`pages/_shared/modules/saver.prg`, built from `modules/saver`), sent with an
+update when it's due and taken away as soon as anything comes from the C64
+(any key). So it only comes for visitors who allowed modules, and not while
+they're typing an answer, or on a page whose own module is busy (the colour
+module is put back afterwards). Notices and other news wait while it shows.
+The web client has its own bouncing logo (a saver with a module of its own
+shows the default saver's logo there). On a VIC-20 the saver is
+`pages/_shared/modules/saver_vic20.prg` (built from
+`modules/saver/saver_vic20.asm`): the VIC-20 has no sprites, so the logo
+becomes up to 23 characters of its own (the server makes them from the
+same PNG, squeezed sideways for the VIC-20's wide pixels) and moves a
+character at a time; it keeps a copy of the screen and puts it back.
+
+**A saver module of your own** (`module = "mysaver.prg"`, in the saver's
+folder or `pages/_shared/modules`): start from `modules/saver/saver.asm`.
+It must be in the vic area ($5000-$57FF), put back everything it changes in
+`stop` (VIC registers, sprite pointers, SID), and send `MOD SAVER END` with
+`REQUEST` from its key code (the server also takes it away on any other line
+from the C64). If the saver has a logo, the module gets it in its data area:
+64 bytes of layout (sprites, colour mode, width, height, each sprite's
+offset) and then the sprite shapes, 64 bytes each.
+
+The VIC-20's (`vic20 = "myvicsaver.prg"`): start from
+`modules/saver/saver_vic20.asm`. It can use any VIC-20 module area; its
+data is the logo as characters (width and height in characters, the
+colour mode, then 8 bytes for each character, row by row: at most 23).
 
 ## The intro
 
@@ -391,9 +489,9 @@ sudo mariadb
 In the MariaDB prompt (choose your own password):
 
 ```sql
-CREATE DATABASE simplenet CHARACTER SET utf8mb4;
-CREATE USER 'simplenet'@'localhost' IDENTIFIED BY 'choose-a-password';
-GRANT ALL PRIVILEGES ON simplenet.* TO 'simplenet'@'localhost';
+CREATE DATABASE baudway CHARACTER SET utf8mb4;
+CREATE USER 'baudway'@'localhost' IDENTIFIED BY 'choose-a-password';
+GRANT ALL PRIVILEGES ON baudway.* TO 'baudway'@'localhost';
 FLUSH PRIVILEGES;
 EXIT;
 ```
@@ -416,9 +514,9 @@ reminds you.)
 [database]
 host = "localhost"
 port = 3306
-user = "simplenet"
+user = "baudway"
 password = "choose-a-password"
-database = "simplenet"
+database = "baudway"
 ```
 
 Apps make their own tables the first time they run. Each visitor gets their
@@ -443,7 +541,8 @@ users (see [Groups and the Admin page](#groups-and-the-admin-page)).
 - Names: 3-16 letters, digits or `- _ .`, starting with a letter. Upper and
   lower case don't count as different (`Bob` and `bob` are the same
   account; it shows as it was registered). Some names are reserved: admin,
-  administrator, guest, root, server, simplenet, sysop, system. Passwords:
+  administrator, guest, root, server, baudway, station,
+  commuter, simplenet, sysop, system. Passwords:
   6-38 characters, not the same as the name.
 - One connection per account: logging in where the account is already
   logged in closes the other connection ("... logged in somewhere else"). The
@@ -452,7 +551,7 @@ users (see [Groups and the Admin page](#groups-and-the-admin-page)).
 - After 5 wrong passwords for a name within 10 minutes, that name can't log
   in until the 10 minutes are up. Each wrong password also makes that
   visitor wait a second.
-- The rules and limits are at the top of `simplenet_users.py`.
+- The rules and limits are at the top of `station_users.py`.
 
 **The line isn't encrypted.** Anything typed on the C64, passwords
 included, crosses the network as plain text, the same as telnet and the old
@@ -477,11 +576,11 @@ There are four groups. Each can do what the ones below it can:
 
 **Owners** are made and removed only with a command on the server machine,
 never from a C64, so a stolen moderator password can't touch them. In the
-SimpleNet folder, after the account exists (make it on the Login page):
+Baudway folder, after the account exists (make it on the Login page):
 
 ```
-python3 simplenet_admin.py role bob owner         # or moderator, or user
-python3 simplenet_admin.py roles                  # list owners and moderators
+python3 station_admin.py role bob owner         # or moderator, or user
+python3 station_admin.py roles                  # list owners and moderators
 ```
 
 A change made this way takes effect the next time that person logs in.
@@ -800,7 +899,7 @@ config.toml work too. Only `name` and `command` are needed:
 name = "Hi-Lo"
 genre = "Puzzle"                 # or ["RPG", "Strategy"]; left out: Unsorted
 about = "Guess the number in seven tries."
-folder = "doors/hilo"            # where it runs (under the SimpleNet folder)
+folder = "doors/hilo"            # where it runs (under the Baudway folder)
 command = ["python3", "hilo.py", "{dropfile}"]
 ```
 
@@ -823,8 +922,8 @@ command = ["python3", "hilo.py", "{dropfile}"]
   with their account, `door_prefs` table); **F7** in a game switches between
   it and half view. It's off until they turn it on: 4-pixel characters are
   sharp on a monitor, softer on a TV. The module (3 KB, about half a minute
-  at 1200 baud) loads the first time in a visit, after "Allow?" (no: the
-  game runs in half view).
+  at 1200 baud) loads the first time in a visit, if the visitor allowed
+  modules (no: the game runs in half view).
 - **Scrollback:** **F5** in a game, then CRSR up/down, F5 again to come
   back. The server keeps the last 500 lines that went off the top of the
   door's screen, and the screens a door cleared. On the wide screen it
@@ -835,8 +934,8 @@ command = ["python3", "hilo.py", "{dropfile}"]
   `{node}`, `{user}`, `{minutes}`, `{baud}` and `{folder}` are filled in.
   The server writes DOOR.SYS and DORINFO1.DEF for the node in
   `doors/nodes/nodeN`, and also sets `SN_USER`, `SN_NODE`, `SN_MINUTES`,
-  `SN_DROPFILE`, `SN_COLUMNS` and `SN_ROWS` for doors written for SimpleNet.
-- Doors run as the SimpleNet account with a cleaned-up environment (no
+  `SN_DROPFILE`, `SN_COLUMNS` and `SN_ROWS` for doors written for Baudway Station.
+- Doors run as the Baudway account with a cleaned-up environment (no
   database settings). A door and anything it starts are ended together; a
   door writing too fast is slowed down.
 - Limits: `nodes` (doors running at once, the whole site), each door's
@@ -865,14 +964,14 @@ with colours and the keys back into keypresses (no COM port, FOSSIL or
 dropfile). The paths that differ between DOSEMU2 versions are at the top of
 the launcher.
 
-**Humbug comes with SimpleNet** as the example of an ordinary DOS program
+**Humbug comes with Baudway** as the example of an ordinary DOS program
 run as a door: `doors/dos/drive_x/HUMBUG`, with its entry in
 `pages/35-games/15-doors/doors/humbug.toml` (`console = true`, and
 `copy = true` so each member's saved games are their own). It's a text
 adventure by [Graham Cluley](https://grahamcluley.com/), who placed it in
 the public domain in 1997. With DOSEMU2 installed it's ready to play.
 
-**Usurper comes with SimpleNet** too, as the example of a real multiplayer
+**Usurper comes with Baudway** too, as the example of a real multiplayer
 DOS door: `doors/dos/drive_x/USURPER`, with its entry in
 `pages/35-games/15-doors/doors/usurper.toml` (a FOSSIL door; everyone shares
 one game, so no `copy`). It's by Jakob Dangarden, released under the GPL
@@ -881,7 +980,7 @@ are in that folder, and the source is also at
 [github.com/rickparrish/Usurper](https://github.com/rickparrish/Usurper).
 Before the first game, create its data (once): run its editor, EDITOR.EXE,
 and choose RESET GAME (see `doors/dos/README.txt`). Its `USURP.CTL` is
-already set up for SimpleNet (DOOR.SYS and the FOSSIL), and it runs its own
+already set up for Baudway (DOOR.SYS and the FOSSIL), and it runs its own
 daily maintenance. It has violence, drugs and adult themes; the editor's
 configuration can turn the rough parts off.
 
@@ -904,8 +1003,8 @@ the used sectors) or saved as a .d64 file (F, which needs a hard drive,
 SD2IEC or Ultimate).
 
 Moving files is done by three modules in `pages/36-files`: `download.prg`,
-`diskwrite.prg` and `upload.prg` (build them from `modules/files`). Each
-asks "Allow?" the first time in a visit. While one works it takes the
+`diskwrite.prg` and `upload.prg` (build them from `modules/files`). They
+run only if the visitor allowed modules. While one works it takes the
 modem and swaps checked frames with the server (see
 [the protocol](protocol.md#transfers)), so a garbled block is sent again;
 RUN/STOP stops it.
@@ -981,7 +1080,7 @@ only the sound.
 
 ### Profiles, friends and blocking
 
-Every account has a profile (`simplenet_social.py`), seen on the notices
+Every account has a profile (`station_social.py`), seen on the notices
 panel: choose someone in People online or Friends, or look anyone up by name
 (**L**), online or not. It shows when they joined, whether they're online or
 when they were last on, where they are and a few lines about themselves,
@@ -992,7 +1091,7 @@ your "about" (120 characters) and "where" (24), and turn friend online
 notices on or off.
 
 **Profile pictures** are built, not drawn, so nothing can show that isn't in
-the server's own files (`simplenet_pictures.py`). They're optional. On the
+the server's own files (`station_pictures.py`). They're optional. On the
 picture screen, CRSR up/down picks a line and CRSR left/right (or RETURN)
 changes it, and the picture updates as you go; **S** saves, **X** cancels,
 **D** removes your picture.
@@ -1054,17 +1153,17 @@ The client is built with [KickAssembler](https://theweb.dk/KickAssembler/):
 
 ```
 cd client
-java -jar KickAss.jar simplenet_client.asm
+java -jar KickAss.jar commuter_c64.asm
 ```
 
-This makes `client/simplenet_client.prg`. Load it on the Commodore 64 and RUN it.
+This makes `client/commuter_c64.prg`. Load it on the Commodore 64 and RUN it.
 The modem must be a SwiftLink-style ACIA using the NMI; the client talks to
 it at 38400 baud. Its address is chosen when you build, with no file to edit:
 
 ```
-java -jar KickAss.jar simplenet_client.asm                      $DF80 (the default)
-java -jar KickAss.jar simplenet_client.asm -define ACIA_DF00    $DF00
-java -jar KickAss.jar simplenet_client.asm -define ACIA_DE00    $DE00
+java -jar KickAss.jar commuter_c64.asm                      $DF80 (the default)
+java -jar KickAss.jar commuter_c64.asm -define ACIA_DF00    $DF00
+java -jar KickAss.jar commuter_c64.asm -define ACIA_DE00    $DE00
 ```
 
 Set the modem (on the Ultimate: its ACIA address, interrupt NMI) to match.
@@ -1077,7 +1176,7 @@ for each address for people to download.
 second client with its own name:
 
 ```
-java -jar KickAss.jar simplenet_client.asm -define ACIA_DE00 -o simplenet_client_VICE.prg
+java -jar KickAss.jar commuter_c64.asm -define ACIA_DE00 -o commuter_c64_VICE.prg
 ```
 
 In VICE, set the ACIA to SwiftLink mode on the NMI, at 38400 baud. The client
@@ -1086,17 +1185,33 @@ modem emulator such as tcpser between VICE's RS232 device and the network
 (VICE connecting straight to the server leaves nothing to answer the AT
 commands).
 
+Match VICE's RS232 device to the modem emulator. tcpser (`-v port`) speaks
+ip232, which sends a $FF as `FF FF` and the carrier line as `FF 00`/`FF 01`:
+turn IP232 on for that device (`-rsdev1ip232`, or `RsDevice1ip232=1` in
+vicerc). Emulators that use plain TCP, such as TCPSerial, need IP232 off.
+Wrong either way and every $FF in a reply arrives doubled or swallowed: the
+client hangs after the first reply that has one, usually right after the
+"Allow modules?" question. Check vicerc itself too: a VICE settings window
+has been seen showing IP232 on while the saved file had it off.
+
+tcpser, and many WiFi modems, call the server as a telnet client: they open
+with telnet option requests and treat every $FF byte from the server as a
+telnet command. The server notices (the caller's first byte is $FF), answers
+in telnet and doubles every $FF it sends, so the client still gets every
+byte; the log says "the modem speaks telnet". A caller that starts with
+anything else (a plain modem) gets the bytes exactly as they are.
+
 **The address shown at start** is chosen when building too, so visitors only
 need to press RETURN:
 
 ```
-java -jar KickAss.jar simplenet_client.asm :server=bbs.example.com:6400
-java -jar KickAss.jar simplenet_client.asm :server=""      (an empty box)
+java -jar KickAss.jar commuter_c64.asm :server=bbs.example.com:6400
+java -jar KickAss.jar commuter_c64.asm :server=""      (an empty box)
 ```
 
 Without `:server`, it's `127.0.0.1:6400`. It goes with the modem choice:
-`java -jar KickAss.jar simplenet_client.asm -define ACIA_DE00
-:server=bbs.example.com:6400 -o simplenet_client_VICE.prg`. Up to 38
+`java -jar KickAss.jar commuter_c64.asm -define ACIA_DE00
+:server=bbs.example.com:6400 -o commuter_c64_VICE.prg`. Up to 38
 characters (KickAssembler says so if it's longer).
 
 **For a release**, `tools/build_clients.bat` (Windows) or
@@ -1104,20 +1219,23 @@ characters (KickAssembler says so if it's longer).
 $DE00 (also the VICE one), $DF00 and $DF80, and the VIC-20 for $9800 and
 $9C00, all starting with your server's address (set `SERVER` at the top of
 the script; `KICKASS` says where KickAss.jar is). They go in `release/`
-(left out of git) with `simplenet-c64.d64` and `simplenet-vic20.d64` made by
+(left out of git) with `commuter-c64.d64` and `commuter-vic20.d64` made by
 VICE's `c1541`, and a README (`client/release_readme.txt`) saying which to
 pick. Attach those files to a GitHub Release.
 
 KickAssembler stops with an error if a part of the client grows too big for
 its space (the main code must end below $1000, the second block must end at
-$3FFF with the module services in place, the variables must fit in $C500-$C5FF).
-With `-showmem` it prints the memory map, and `-symbolfile` writes the
-addresses of every label to `simplenet_client.sym`.
+$3FFF with the module services in place, the variables must fit in
+$C500-$C5FF). With `-showmem` it prints the memory map, and `-symbolfile`
+writes the addresses of every label to `commuter_c64.sym`.
 
 ## Modules and safety
 
 A page can send a module: machine code the C64 runs. The client asks the
-visitor once per visit before running any. Module code can do anything a C64
+visitor once per visit before running any; the question and the answer are
+the client's own, so a server can turn modules off but never on without the
+visitor's Y (and remembering the answer between calls, if it ever comes,
+belongs on the client's disk too). Module code can do anything a C64
 program can, so only put modules on your site that you trust, the same as
 with `.sid` music (whose init and play routines are also code from the
 server). See [Writing modules](modules.md).

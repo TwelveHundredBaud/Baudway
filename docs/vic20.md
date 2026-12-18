@@ -1,6 +1,6 @@
 # The VIC-20 client
 
-`client/simplenet_vic20.asm` is a SimpleNet client for the Commodore VIC-20.
+`client/commuter_vic20.asm` is Commuter for the Commodore VIC-20.
 It visits the same servers as the C64 client, but text only: the server
 sends a VIC-20 a 22x23 layout and no backgrounds, pictures, music or sprites.
 Menus, pages, typing, help, notices, mail, chat, the message boards, the
@@ -25,27 +25,27 @@ It runs VIC-20 modules (see [Modules](#modules)).
 
 ```
 cd client
-java -jar KickAss.jar simplenet_vic20.asm
+java -jar KickAss.jar commuter_vic20.asm
 ```
 
-That makes `simplenet_vic20.prg` (or use a released one:
-`simplenet-vic20-9800.prg` or `-9c00.prg`, also on `simplenet-vic20.d64`).
+That makes `commuter_vic20.prg` (or use a released one:
+`commuter-vic20-9800.prg` or `-9c00.prg`, also on `commuter-vic20.d64`).
 Copy it to a disk (or SD card) and on the
 VIC-20, with the RAM expansion on:
 
 ```
-LOAD "SIMPLENET_VIC20",8
+LOAD "COMMUTER_VIC20",8
 RUN
 ```
 
 The address shown at start is chosen when building, as for the C64 client:
-`java -jar KickAss.jar simplenet_vic20.asm :server=bbs.example.com:6400`
+`java -jar KickAss.jar commuter_vic20.asm :server=bbs.example.com:6400`
 (without it: `127.0.0.1:6400`). So is the modem's address: $9800 (I/O 2,
 where a MasC=uerade puts a SwiftLink) unless you add `-define ACIA_9C00`
 for I/O 3. Both together:
 
 ```
-java -jar KickAss.jar simplenet_vic20.asm -define ACIA_9C00 :server=bbs.example.com:6400 -o simplenet_vic20_9c00.prg
+java -jar KickAss.jar commuter_vic20.asm -define ACIA_9C00 :server=bbs.example.com:6400 -o commuter_vic20_9c00.prg
 ```
 
 ## Keys
@@ -117,7 +117,7 @@ a C64 with these differences:
   notice's colour: a letter for the kind and the count (M2: two waiting, the
   newest mail; + for more than 9). Letters: M mail, C chat, N note, I invite,
   F friend, B board, V poll, A admin, P pet, U files, ! a page for the owners
-  (`simplenet_notify.LETTERS`). What was under it comes back when it goes.
+  (`station_notify.LETTERS`). What was under it comes back when it goes.
 - **Apps** see `ctx.computer == "vic20"`, a 20-column `ctx.width`, and no
   `ctx.game`. Most apps lay out with `ctx.width` and just work, if cramped;
   `apps.key_lines()` puts key hints on as many rows as they need. An app
@@ -150,9 +150,10 @@ VIC-20's lists.
 ## Modules
 
 VIC-20 modules work like the C64's ([modules.md](modules.md)): the same
-header, hooks, `C`/`D` messages and services, "Allow?" once per visit. They
+header, hooks, `C`/`D` messages and services, "Allow?" once per visit (as
+the visit starts; the Modules page can turn them off, or ask again). They
 start with `SNV1` instead of `SNM1` and import
-`modules/simplenet_module_vic20.asm`; the server only sends each machine its
+`modules/station_module_vic20.asm`; the server only sends each machine its
 own kind. A page names its VIC-20 module with `vic20 = "x.prg"` in its
 `[module]` section (`file` is the C64's); an app sends one with
 `ctx.load_module` when `ctx.computer == "vic20"`.
@@ -171,7 +172,51 @@ client's first jump ($1210-$1225), so they stay put however the client
 grows: `MOD_ACIA` ($1210), `MOD_COVERED` ($1212, help or "Allow?" is up),
 `MOD_VERSION` ($1213) and the jumps at `MOD_API` ($1214): ACIA_DRAIN,
 NMI_ON, NMI_OFF, REQUEST, SFX, REDRAW. `modules/vicdoor/vicdoor.asm` is a
-working example (the door window).
+working example (the door window), and `modules/saver/saver_vic20.asm` is
+the screen saver (the logo as characters of its own, in the cassette buffer
+where the VIC chip can read them).
+
+## 40 columns (commuter_vic40.asm)
+
+A second VIC-20 client shows 40 columns by 24 rows, so pages, menus and
+games get the C64's layouts. The VIC chip can't show 40 columns of text,
+so the screen is a bitmap: 20 x 12 double-height (8 x 16) characters, each
+its own, 160 x 192 pixels, with a 4 x 8 font drawn into it
+(`client/font_vic40.asm`, made by `client/font_vic40.py` from the wide80
+module's font). It needs the same 16K of expansion RAM as the 22-column
+client.
+
+```
+java -jar KickAss.jar commuter_vic40.asm :server=bbs.example.com:6400 -o commuter-vic40-9800.prg
+java -jar KickAss.jar commuter_vic40.asm -define ACIA_9C00 :server=... -o commuter-vic40-9c00.prg
+```
+
+Load it with `,8` and RUN as the other one. It says `V40` in its hello
+(`HELLO VIC20 PAL V2 V40`), and the server then sends it the C64's layouts
+(page.toml boxes and menus, full-screen pages, `ctx.box`) made to fit: 24
+rows (a box or menu reaching row 25 loses its last row) and the VIC-20's
+colours. Help comes from `help.txt`, not `help_vic20.txt`. Apps see
+`ctx.computer == "vic20"` and a `ctx.width` of up to 38.
+
+How it differs from the 22-column client:
+
+- **Colour comes per 8 x 16 block**, two characters side by side on two
+  rows. A block takes the colour of its most important character: a
+  reversed letter (the menu's highlighted entry) first, then other
+  characters, then reversed spaces (solid frames), then spaces. Two
+  neighbouring rows in different colours share their blocks, so a line
+  next to the highlight bar can take its colour.
+- **Drawing is slower**: each character is drawn into the bitmap
+  (opening a page takes about a third of a second, moving in the menu
+  under a tenth).
+- **No modules yet** (the vicdoor window, the screen saver): the server
+  sends it none and doesn't ask "Allow?". The Modules page says so.
+- **Page text up to 4.5 KB** (the server cuts longer pages).
+
+Memory: the bitmap is the VIC-20's own RAM ($1000-$1FFF: the screen of
+character codes at $1000, their pixels from $1100), so the client moves
+itself from $1201, where it loads, to $2000; buffers from $3A00, the page
+text at $4E00-$5FFF (see the top of `commuter_vic40.asm`).
 
 ## Inside
 

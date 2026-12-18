@@ -1,0 +1,51 @@
+# What each module does and who made it, for the Modules page
+# (pages/47-modules). Modules named in a page's [module] can say this there
+# too (about = "...", author = "..."); the page's own words come first.
+# Modules an app loads itself (ctx.load_module) are found from its page.toml
+# (uses_modules = ["x.prg"]) or the "x.prg" names in its app.py.
+
+["colortext.prg"]
+about = "Shows the coloured text (the £ colour codes) on pages that have it."
+author = "Baudway"
+
+["boardedit.prg"]
+about = "Shows the colours in posts, and lets you write posts with word wrap and the cursor keys."
+author = "Baudway"
+
+["sampleplayer.prg"]
+about = "Plays sampled sounds when you press 1-9."
+author = "Baudway"
+
+["wide80.prg"]
+about = "An 80-column screen for door games (a hires bitmap with a small font)."
+author = "Baudway"
+
+["vicdoor.prg"]
+about = "A window for door games on the VIC-20."
+author = "Baudway"
+computer = "vic20"
+
+["download.prg"]
+about = "Saves a file from this site to your disk drive."
+author = "Baudway"
+
+["upload.prg"]
+about = "Sends a file from your disk drive to this site."
+author = "Baudway"
+
+["diskwrite.prg"]
+about = "Writes a whole disk image (.d64) to a disk in your drive."
+author = "Baudway"
+
+["core.prg"]
+about = "An example: it swaps small programs in and out when you press 1 or 2."
+author = "Baudway"
+
+["saver.prg"]
+about = "The screen saver: a logo bouncing round a black screen. Any key brings the page back. Choose the saver and its time (or turn it off) on your profile."
+author = "Baudway"
+
+["saver_vic20.prg"]
+about = "The screen saver: the logo moving round a black screen, a character at a time. Any key brings the page back. Choose the saver and its time (or turn it off) on your profile."
+author = "Baudway"
+computer = "vic20"
